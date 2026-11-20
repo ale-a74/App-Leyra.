@@ -1,16 +1,31 @@
 const assert = require('node:assert/strict');
 const http = require('node:http');
 const test = require('node:test');
-const { attachRealtime, createApp, signInToken, validateConfig } = require('../server');
+const {
+  attachRealtime,
+  createApp,
+  hashPassword,
+  isPasswordHash,
+  signInToken,
+  validateConfig,
+  verifyPassword
+} = require('../server');
 const { io: createSocketClient } = require('socket.io-client');
 
 class MemoryDatabase {
   constructor() {
     this.values = new Map();
+    this.users = [];
   }
 
   async query(sql, params = []) {
     if (sql.startsWith('SELECT 1')) return { rows: [{ '?column?': 1 }] };
+    if (sql.startsWith('SELECT id, username, password_hash')) {
+      return { rows: this.users.filter(user => user.username === params[0]) };
+    }
+    if (sql.startsWith('SELECT id, username, nombre_mostrar')) {
+      return { rows: this.users.filter(user => user.id === params[0]) };
+    }
     if (sql.startsWith('SELECT key, value FROM app_state')) {
       return { rows: [...this.values].map(([key, value]) => ({ key, value })) };
     }
@@ -63,7 +78,7 @@ test('authenticated API initializes, reads, and updates shared data', async t =>
 
   const homepage = await fetch(baseUrl);
   assert.equal(homepage.status, 200);
-  assert.match(await homepage.text(), /Leyra Seguridad/);
+  assert.match(await homepage.text(), /AA Sublimaciones/);
 
   const frontendScript = await fetch(`${baseUrl}/js/cloud-sync.js`);
   assert.equal(frontendScript.status, 200);
@@ -175,6 +190,82 @@ test('authentication secrets are required and sign-in is constant-length', () =>
     JWT_SECRET: 'a'.repeat(32)
   }), /APP_PASSWORD/);
   assert.equal(signInToken('invalid', 'expected-password', 'a'.repeat(32)), null);
+});
+
+test('username login returns the user profile and cannot access shared sync data', async t => {
+  const db = new MemoryDatabase();
+  const user = {
+    id: 'user-123',
+    username: 'sublimaciones',
+    password_hash: await hashPassword('una-clave-segura-de-prueba'),
+    nombre_mostrar: 'AA Sublimaciones',
+    subtitulo: 'Personalización textil',
+    tema_color: 'amber',
+    layout_config: { sticker: 'sticker_textil', herramientasLienzo: ['linea', 'rect', 'texto'] }
+  };
+  db.users.push(user);
+  const jwtSecret = 'test-secret-with-more-than-thirty-two-bytes';
+  const { app } = createApp({
+    db,
+    appPassword: 'un-password-largo-de-prueba',
+    jwtSecret
+  });
+  const server = http.createServer(app);
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(() => new Promise(resolve => server.close(resolve)));
+  const baseUrl = `http://127.0.0.1:${server.address().port}`;
+
+  const badLogin = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: user.username, password: 'wrong-password' })
+  });
+  assert.equal(badLogin.status, 401);
+
+  const login = await fetch(`${baseUrl}/api/auth/login`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ username: user.username, password: 'una-clave-segura-de-prueba' })
+  });
+  assert.equal(login.status, 200);
+  const { token } = await login.json();
+  const accountAuthorization = { Authorization: `Bearer ${token}` };
+
+  const profileResponse = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: accountAuthorization
+  });
+  assert.equal(profileResponse.status, 200);
+  assert.deepEqual((await profileResponse.json()).user, {
+    id: user.id,
+    username: user.username,
+    nombre_mostrar: user.nombre_mostrar,
+    subtitulo: user.subtitulo,
+    tema_color: user.tema_color,
+    layout_config: user.layout_config
+  });
+
+  const sharedData = await fetch(`${baseUrl}/api/data`, { headers: accountAuthorization });
+  assert.equal(sharedData.status, 403);
+
+  const sharedToken = signInToken(
+    'un-password-largo-de-prueba',
+    'un-password-largo-de-prueba',
+    jwtSecret
+  );
+  const sharedProfile = await fetch(`${baseUrl}/api/auth/me`, {
+    headers: { Authorization: `Bearer ${sharedToken}` }
+  });
+  assert.equal(sharedProfile.status, 403);
+});
+
+test('user password hashes are salted and reject plaintext stored values', async () => {
+  const firstHash = await hashPassword('clave-de-prueba');
+  const secondHash = await hashPassword('clave-de-prueba');
+  assert.notEqual(firstHash, secondHash);
+  assert.equal(isPasswordHash(firstHash), true);
+  assert.equal(await verifyPassword('clave-de-prueba', firstHash), true);
+  assert.equal(await verifyPassword('otra-clave', firstHash), false);
+  assert.equal(await verifyPassword('1234', '1234'), false);
 });
 
 test('private desktop update assets are proxied from the latest GitHub release', async t => {

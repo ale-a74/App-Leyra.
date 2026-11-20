@@ -97,7 +97,7 @@ test('offline changes survive an app restart and restore into the local state', 
   await firstClient.client.persistKey('clients', offlineClients);
 
   assert.deepEqual(
-    JSON.parse(localStorage.getItem('leyra_pending_sync')),
+    JSON.parse(localStorage.getItem('aa_sublimaciones_pending_sync')),
     ['clients']
   );
   assert.deepEqual(
@@ -111,7 +111,7 @@ test('offline changes survive an app restart and restore into the local state', 
 
   assert.deepEqual(JSON.parse(JSON.stringify(applied)), [{ key: 'clients', value: offlineClients }]);
   assert.deepEqual(
-    JSON.parse(localStorage.getItem('leyra_pending_sync')),
+    JSON.parse(localStorage.getItem('aa_sublimaciones_pending_sync')),
     ['clients']
   );
 });
@@ -119,9 +119,9 @@ test('offline changes survive an app restart and restore into the local state', 
 test('a saved cloud session opens locally when the server is unreachable', async () => {
   const offlineClients = [{ id: 'client-offline', name: 'Cliente guardado sin conexión' }];
   const localStorage = createLocalStorage({
-    leyra_cloud_url: 'https://leyra-seguridad-api.onrender.com',
-    leyra_cloud_token: 'saved-token',
-    leyra_pending_sync: JSON.stringify(['clients']),
+    aa_sublimaciones_cloud_url: 'https://aa-sublimaciones-api.onrender.com',
+    aa_sublimaciones_cloud_token: 'saved-token',
+    aa_sublimaciones_pending_sync: JSON.stringify(['clients']),
     securtech_clients: JSON.stringify(offlineClients)
   });
   const applied = [];
@@ -136,9 +136,9 @@ test('a saved cloud session opens locally when the server is unreachable', async
 test('pending offline changes upload when the device reconnects', async () => {
   const offlineClients = [{ id: 'client-offline', name: 'Cliente guardado sin conexión' }];
   const localStorage = createLocalStorage({
-    leyra_cloud_url: 'https://leyra-seguridad-api.onrender.com',
-    leyra_cloud_token: 'saved-token',
-    leyra_pending_sync: JSON.stringify({ clients: offlineClients })
+    aa_sublimaciones_cloud_url: 'https://aa-sublimaciones-api.onrender.com',
+    aa_sublimaciones_cloud_token: 'saved-token',
+    aa_sublimaciones_pending_sync: JSON.stringify({ clients: offlineClients })
   });
   const requests = [];
   const fetchImplementation = async (url, options = {}) => {
@@ -157,5 +157,5 @@ test('pending offline changes upload when the device reconnects', async () => {
   const upload = requests.find(request => request.options.method === 'PUT');
   assert.ok(upload);
   assert.deepEqual(JSON.parse(upload.options.body), { value: offlineClients });
-  assert.deepEqual(JSON.parse(localStorage.getItem('leyra_pending_sync')), []);
+  assert.deepEqual(JSON.parse(localStorage.getItem('aa_sublimaciones_pending_sync')), []);
 });

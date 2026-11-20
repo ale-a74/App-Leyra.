@@ -37,7 +37,7 @@
       return quoteKits.find(kit => kit.id === selectedId) || null;
     }
 
-    function renderQuoteKits(selectedId = document.querySelector('input[name="base-kit"]:checked')?.value || 'cctv_4', snapshot = quoteKitSnapshot) {
+    function renderQuoteKits(selectedId = document.querySelector('input[name="base-kit"]:checked')?.value || 'none', snapshot = quoteKitSnapshot) {
       const container = document.getElementById('quote-base-kits');
       if (!container) return;
       const kitsToShow = quoteKits.map(kit => snapshot && snapshot.id === kit.id ? snapshot : kit);
@@ -49,7 +49,7 @@
           <input id="base-kit-none" type="radio" name="base-kit" value="none" ${selectedKitId === 'none' ? 'checked' : ''} class="peer sr-only">
           <label for="base-kit-none" class="block cursor-pointer p-3 pr-10 text-center">
             <i class="fa-solid fa-ban text-slate-400 text-lg mb-1 block"></i>
-            <span class="text-xs font-bold block text-white">Sin kit base</span>
+            <span class="text-xs font-bold block text-white">Sin paquete</span>
             <span class="text-xs text-slate-400 font-medium">$0</span>
           </label>
         </div>
@@ -60,7 +60,7 @@
             <div class="relative rounded-xl border border-slate-800 bg-slate-950 ${selected ? 'ring-1 ring-brand-500 bg-brand-500/10' : ''}">
               <input id="base-kit-${escapeHtml(kit.id)}" type="radio" name="base-kit" value="${escapeHtml(kit.id)}" ${selected ? 'checked' : ''} class="peer sr-only">
               <label for="base-kit-${escapeHtml(kit.id)}" class="block cursor-pointer p-3 pr-20 text-center">
-                <i class="fa-solid fa-video text-brand-400 text-lg mb-1 block"></i>
+                <i class="fa-solid fa-box-open text-brand-400 text-lg mb-1 block"></i>
                 <span class="text-xs font-bold block text-white">${escapeHtml(kit.name)}</span>
                 <span class="text-xs text-slate-400 font-medium">${formatBaseKitPrice(getBaseKitPrice(kit))}</span>
               </label>
@@ -109,7 +109,7 @@
       baseKitDraftItems = kit ? kit.items.map(item => ({ ...item })) : [];
       document.getElementById('base-kit-form').reset();
       document.getElementById('base-kit-name').value = kit ? kit.name : '';
-      document.getElementById('base-kit-modal-title').textContent = kit ? 'Editar kit base' : 'Nuevo kit base';
+      document.getElementById('base-kit-modal-title').textContent = kit ? 'Editar paquete' : 'Nuevo paquete';
       document.getElementById('base-kit-custom-name').value = '';
       document.getElementById('base-kit-custom-price').value = '';
       document.getElementById('base-kit-inventory-quantity').value = '1';
@@ -154,7 +154,7 @@
       }
       const unitPrice = getInventoryPriceInPesos(item);
       if (unitPrice === null) {
-        showToast('Cargá una cotización del dólar válida antes de agregar este artículo al kit', false);
+        showToast('Revisá el precio del insumo antes de agregarlo al paquete', false);
         return;
       }
       const existing = baseKitDraftItems.find(entry => entry.inventoryId === item.id);
@@ -178,7 +178,7 @@
       const description = nameInput.value.trim();
       const unitPrice = Number(priceInput.value);
       if (!description || !Number.isFinite(unitPrice) || unitPrice < 0) {
-        showToast('Ingresá el nombre y un precio válido para el componente', false);
+        showToast('Ingresá el nombre y un precio válido para el producto', false);
         return;
       }
       baseKitDraftItems.push({ inventoryId: '', description, category: 'Personalizado', quantity: 1, unitPrice });
@@ -210,7 +210,7 @@
       closeBaseKitEditor();
       renderQuoteKits(id, quoteKitSnapshot);
       calculateQuote();
-      showToast('Kit guardado');
+      showToast('Paquete guardado');
     }
 
     function deleteBaseKit(id) {
@@ -223,7 +223,7 @@
       if (!preserveSnapshot) quoteKitSnapshot = null;
       renderQuoteKits(selectedId === id && !preserveSnapshot ? 'none' : selectedId, quoteKitSnapshot);
       calculateQuote();
-      showToast('Kit eliminado');
+      showToast('Paquete eliminado');
     }
 
     function initializeQuoteBranding() {
@@ -247,7 +247,7 @@
     }
 
     function previewQuoteBranding() {
-      const businessName = document.getElementById('branding-business-name').value.trim() || 'Leyra Seguridad';
+      const businessName = document.getElementById('branding-business-name').value.trim() || 'AA Sublimaciones';
       const tagline = document.getElementById('branding-tagline').value.trim();
       const location = [
         document.getElementById('branding-locality').value.trim(),
@@ -258,7 +258,7 @@
           ? `CP ${document.getElementById('branding-postal-code').value.trim()}`
           : ''
       ].filter(Boolean).join(' · ');
-      const color = document.getElementById('branding-color').value || '#E53935';
+      const color = document.getElementById('branding-color').value || '#C65D32';
       const theme = document.getElementById('branding-theme').value;
       const preview = document.getElementById('print-area');
       const logo = document.getElementById('summary-brand-logo');
@@ -359,11 +359,11 @@
 
       const currentValue = selectedValue || select.value;
       const defaultServices = [
-        'Instalación de cámaras / CCTV',
-        'Instalación o reparación de alarmas',
-        'Reparación electrónica',
-        'Control de acceso',
-        'Mantenimiento / otro servicio'
+        'Impresión de stickers',
+        'Sublimación de tazas',
+        'Sublimación de prendas',
+        'Diseño personalizado',
+        'Otro trabajo'
       ];
       const services = [...new Set([...defaultServices, ...quoteServices])];
       select.replaceChildren(...services.map(service => {
@@ -380,7 +380,7 @@
       const input = document.getElementById('new-quote-service');
       const service = input.value.trim();
       if (!service) {
-        showToast('Escribí el nombre del servicio', false);
+        showToast('Escribí el nombre del trabajo', false);
         input.focus();
         return;
       }
@@ -392,7 +392,7 @@
         updateQuoteServiceDefaults();
         closeModal('new-quote-service-modal');
         input.value = '';
-        showToast('Ese servicio ya existe; quedó seleccionado', false);
+        showToast('Ese trabajo ya existe; quedó seleccionado', false);
         return;
       }
 
@@ -402,7 +402,7 @@
       updateQuoteServiceDefaults();
       closeModal('new-quote-service-modal');
       input.value = '';
-      showToast('Servicio agregado');
+      showToast('Trabajo agregado');
     }
 
     function selectQuoteClient() {
@@ -418,11 +418,6 @@
       document.getElementById('quote-client-postal-code').value = client.postalCode || '';
       document.getElementById('quote-client-contact').value = client.contact || client.contactName || '';
       document.getElementById('quote-client-tax-condition').value = client.taxCondition || client.iva || '';
-      const propertyType = client.type === 'Casa Particular' ? 'Residencial / Casa'
-        : client.type === 'Empresa / Depósito' ? 'Depósito / Industria'
-        : client.type === 'Edificio' ? 'Edificio / Consorcio'
-        : 'Comercio / Local';
-      document.getElementById('quote-property-type').value = propertyType;
       calculateQuote();
     }
 
@@ -433,36 +428,33 @@
 
     function getQuoteService() {
       const value = document.getElementById('quote-service-type').value.toLowerCase();
-      if (value.includes('cámaras') || value.includes('cctv')) return 'cctv';
-      if (value.includes('alarmas')) return 'alarm';
-      if (value.includes('acceso')) return 'access';
-      if (value.includes('reparación')) return 'repair';
-      return 'maintenance';
+      if (value.includes('sticker')) return 'stickers';
+      if (value.includes('sublim')) return 'sublimation';
+      if (value.includes('impresión') || value.includes('impresion')) return 'printing';
+      if (value.includes('diseño') || value.includes('diseno')) return 'design';
+      return 'other';
     }
 
     function getInventoryItemsForQuote() {
       const service = getQuoteService();
       const filters = {
-        cctv: {
-          categories: ['cctv', 'dvr', 'cámara', 'cable', 'fuente', 'accesorio'],
-          names: ['cctv', 'cámara', 'dvr', 'nvr', 'cable', 'balun', 'fuente', 'conector']
+        stickers: {
+          categories: ['sticker', 'vinilo', 'impresión', 'impresion', 'adhesivo'],
+          names: ['sticker', 'vinilo', 'adhesivo', 'etiqueta', 'papel']
         },
-        alarm: {
-          categories: ['alarma', 'sensor', 'cable', 'fuente', 'accesorio'],
-          names: ['alarma', 'sensor', 'x28', 'teclado', 'central', 'llamador', 'sirena', 'módulo', 'modulo', 'cable', 'fuente']
+        sublimation: {
+          categories: ['sublimación', 'sublimacion', 'prenda', 'textil', 'taza', 'tinta'],
+          names: ['sublim', 'taza', 'remera', 'camiseta', 'tinta', 'papel transfer']
         },
-        access: {
-          categories: ['acceso', 'control', 'biometr', 'cable', 'fuente', 'accesorio'],
-          names: ['acceso', 'lector', 'biométr', 'biometr', 'cerradura', 'control', 'cable', 'fuente']
+        printing: {
+          categories: ['impresión', 'impresion', 'papel', 'tinta', 'sticker', 'vinilo'],
+          names: ['impres', 'papel', 'tinta', 'sticker', 'vinilo', 'etiqueta']
         },
-        repair: {
-          categories: ['electr', 'repar', 'componente', 'cable', 'fuente', 'accesorio'],
-          names: ['electr', 'placa', 'componente', 'repuesto', 'fuente', 'cable', 'conector']
-        },
-        maintenance: { categories: [], names: [] }
+        design: { categories: [], names: [] },
+        other: { categories: [], names: [] }
       };
       const filter = filters[service];
-      if (service === 'maintenance') return inventory;
+      if (service === 'design' || service === 'other') return inventory;
       return inventory.filter(item => {
         const category = String(item.category || '').toLowerCase();
         const name = String(item.name || '').toLowerCase();
@@ -476,19 +468,16 @@
       const heading = document.getElementById('quote-inventory-heading');
       const help = document.getElementById('quote-inventory-help');
       const empty = document.getElementById('quote-inventory-empty');
-      const cctvOptions = document.getElementById('quote-cctv-options');
       const labels = {
-        cctv: ['Componentes para CCTV / cámaras', 'Elegí los equipos de CCTV registrados en tu inventario.'],
-        alarm: ['Módulos y componentes de alarma', 'Elegí centrales, teclados, llamadores, sensores y otros componentes del inventario.'],
-        access: ['Equipos de control de acceso', 'Elegí lectores, cerraduras y accesorios de control de acceso del inventario.'],
-        repair: ['Repuestos para reparación electrónica', 'Elegí los repuestos electrónicos que vas a utilizar.'],
-        maintenance: ['Insumos para mantenimiento', 'Elegí cualquier material necesario para este servicio.']
+        stickers: ['Materiales para stickers', 'Elegí papel, vinilo, tinta u otros materiales registrados en el inventario.'],
+        sublimation: ['Productos para sublimación', 'Elegí prendas, tazas, tintas y otros insumos del inventario.'],
+        printing: ['Materiales para impresión', 'Elegí papel, tinta, vinilo y otros materiales del inventario.'],
+        design: ['Productos e insumos para el diseño', 'Elegí los artículos que necesitás para este trabajo.'],
+        other: ['Productos e insumos', 'Elegí los artículos necesarios desde el inventario.']
       };
       const [title, description] = labels[service];
       heading.innerText = title;
       help.innerText = description;
-      cctvOptions.classList.toggle('hidden', service !== 'cctv');
-
       const availableItems = getInventoryItemsForQuote();
       select.innerHTML = availableItems.map(item => `
         <option value="${escapeHtml(item.id)}">${escapeHtml(item.name)} · ${escapeHtml(item.category)} · ${formatInventoryPriceARS(item)}</option>
@@ -509,12 +498,8 @@
       const clientAddress = document.getElementById('quote-client-address').value;
       const propertyType = document.getElementById('quote-property-type').value;
       const serviceType = document.getElementById('quote-service-type').value;
-      const service = getQuoteService();
-      const includesCameras = service === 'cctv';
-
-      // Base Kit
       const selectedKit = getSelectedBaseKit();
-      const kitPrice = includesCameras && selectedKit ? getBaseKitPrice(selectedKit) || 0 : 0;
+      const kitPrice = selectedKit ? getBaseKitPrice(selectedKit) || 0 : 0;
 
       const laborHours = Number(document.getElementById('quote-labor-hours').value) || 0;
       const laborRate = Number(document.getElementById('quote-labor-rate').value) || 0;
@@ -527,7 +512,7 @@
       const finalTotal = Math.max(0, suppliesSubtotal + laborPrice - Math.min(requestedDiscount, suppliesSubtotal + laborPrice));
       const total = quoteDocumentMode === 'final' ? finalTotal : suppliesTotal;
       const quoteLines = [
-        ...(includesCameras && selectedKit ? selectedKit.items.map(item => ({ ...item, unitPrice: getBaseKitItemPrice(item) || 0 })) : []),
+        ...(selectedKit ? selectedKit.items.map(item => ({ ...item, unitPrice: getBaseKitItemPrice(item) || 0 })) : []),
         ...quoteInventoryItems.map(item => ({ ...item, unitPrice: getQuoteInventoryItemPrice(item) || 0 })),
         ...quoteExtraItems.map(item => ({ code: '', description: item.description, quantity: 1, unitPrice: item.price })),
         ...(quoteDocumentMode === 'final' && laborPrice > 0
@@ -590,7 +575,7 @@
       document.getElementById('quote-labor-hours').value = '0';
       document.getElementById('quote-labor-rate').value = '0';
       quoteKitSnapshot = null;
-      renderQuoteKits('cctv_4');
+      renderQuoteKits('none');
       updateQuoteInventoryOptions();
       renderQuoteInventoryItems();
       renderQuoteExtraItems();
@@ -651,7 +636,7 @@
       }
       const unitPrice = getInventoryPriceInPesos(item);
       if (unitPrice === null) {
-        showToast('Cargá una cotización del dólar válida antes de agregar este artículo al presupuesto', false);
+        showToast('Revisá el precio del insumo antes de agregarlo al presupuesto', false);
         return;
       }
       const existing = quoteInventoryItems.find(entry => entry.inventoryId === item.id);
@@ -733,8 +718,8 @@
         return;
       }
       const selectedKit = getSelectedBaseKit();
-      if (getQuoteService() === 'cctv' && selectedKit && getBaseKitPrice(selectedKit) === null) {
-        showToast('Cargá una cotización del dólar válida antes de guardar el presupuesto', false);
+      if (selectedKit && getBaseKitPrice(selectedKit) === null) {
+        showToast('Revisá que los precios del paquete estén disponibles antes de guardar', false);
         return;
       }
       const savedKitItems = selectedKit?.items.map(item => {
@@ -836,46 +821,20 @@
     function getSavedQuoteInventoryItems(quote) {
       if (Array.isArray(quote.inventoryItems)) return quote.inventoryItems.map(item => ({ ...item }));
 
-      const items = [];
-      const service = String(quote.serviceType || '').toLowerCase();
-      const isCctv = service.includes('cámaras') || service.includes('cctv');
-      const isAlarm = service.includes('alarmas');
-      if (isAlarm && quote.kit === 'alarm_wifi') {
-        items.push({ inventoryId: '', description: 'Kit Alarma Inalámbrica', category: 'Alarmas & Sensores', quantity: 1, unitPrice: 210000 });
-      }
-      if ((isCctv || isAlarm) && Number(quote.cableMeters) > 0) {
-        items.push({ inventoryId: '', description: `Cableado (${quote.cableMeters} m)`, category: 'Cables & Fuentes', quantity: Number(quote.cableMeters), unitPrice: 1200 });
-      }
-      if (isAlarm && Number(quote.sensorsQty) > 0) {
-        items.push({ inventoryId: '', description: 'Sensores adicionales', category: 'Alarmas & Sensores', quantity: Number(quote.sensorsQty), unitPrice: 15000 });
-      }
-      const hddPrice = Number(quote.hdd) || 0;
-      if (isCctv && hddPrice > 0) {
-        items.push({ inventoryId: '', description: 'Almacenamiento DVR', category: 'CCTV & DVR', quantity: 1, unitPrice: hddPrice });
-      }
-      return items;
+      return [];
     }
 
     function getQuoteKitSnapshot(quote) {
       if (!quote.kit || quote.kit === 'none') return null;
       if (Array.isArray(quote.kitItems)) {
-        return { id: quote.kit, name: quote.kitName || 'Kit Base', items: quote.kitItems.map(item => ({ ...item })) };
+        return { id: quote.kit, name: quote.kitName || 'Paquete personalizado', items: quote.kitItems.map(item => ({ ...item })) };
       }
-      if (!['cctv_4', 'cctv_8'].includes(quote.kit)) return null;
-      const legacyKit = quote.kit === 'cctv_8'
-        ? { name: 'Kit 8 Cámaras 4K Hikvision', price: 340000 }
-        : { name: 'Kit 4 Cámaras 1080p', price: 180000 };
-      return {
-        id: quote.kit,
-        name: legacyKit.name,
-        items: [{ inventoryId: '', description: legacyKit.name, category: 'Kit Base', quantity: 1, unitPrice: legacyKit.price }]
-      };
+      return null;
     }
 
     function calculateQuoteTotals() {
-      const includesCameras = getQuoteService() === 'cctv';
       const selectedKit = getSelectedBaseKit();
-      const kitPrice = includesCameras && selectedKit ? getBaseKitPrice(selectedKit) || 0 : 0;
+      const kitPrice = selectedKit ? getBaseKitPrice(selectedKit) || 0 : 0;
       const laborTotal = (Number(document.getElementById('quote-labor-hours').value) || 0) * (Number(document.getElementById('quote-labor-rate').value) || 0);
       const extraTotal = quoteExtraItems.reduce((sum, item) => sum + item.price, 0);
       const inventoryTotal = quoteInventoryItems.reduce((sum, item) => sum + item.quantity * (getQuoteInventoryItemPrice(item) || 0), 0);
@@ -909,14 +868,13 @@
           name: clientName,
           phone: formData.clientPhone || 'Pendiente',
           email: '',
-          type: formData.propertyType,
-          address: formData.clientAddress || 'A confirmar en visita técnica'
+          type: '',
+          address: formData.clientAddress || ''
         };
         clients.push(client);
         saveData('clients', clients);
         if (typeof populateClientDropdown === 'function') populateClientDropdown();
         populateQuoteClientDropdown();
-        populateObjectClientDropdown();
         if (typeof renderClients === 'function') renderClients();
       }
 
@@ -925,8 +883,8 @@
         id: 'ORD-' + Math.floor(100 + Math.random() * 900),
         clientId: client.id,
         clientName: client.name,
-        type: formData.serviceType.toLowerCase().includes('alarm') ? 'Alarma Anti-Intrusión' : formData.serviceType.toLowerCase().includes('acceso') ? 'Control de Acceso' : formData.serviceType.toLowerCase().includes('reparación') ? 'Reparación Electrónica' : formData.serviceType.toLowerCase().includes('mantenimiento') || formData.serviceType.toLowerCase().includes('otro') ? 'Mantenimiento General' : 'Cámaras CCTV',
-        address: formData.clientAddress || client.address,
+        type: formData.serviceType,
+        address: formData.clientAddress || client.address || '',
         priority: 'Media',
         status: 'Pendiente',
         desc: `${formData.serviceType}. Total presupuestado: ${document.getElementById('summary-total-price').innerText}`,

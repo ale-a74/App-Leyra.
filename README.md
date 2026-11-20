@@ -86,3 +86,11 @@ Para probar el backend localmente, copiar `.env.example` a `.env`, completar las
 La aplicación guarda cada cambio primero en el almacenamiento local de ese navegador o instalación de escritorio; no hace falta tener internet ni iniciar sesión para seguir trabajando. También conserva una cola local de cambios pendientes. Al recuperar la conexión, intenta actualizar los datos desde el servidor y enviar los cambios pendientes automáticamente para que se compartan con los demás dispositivos. Si todavía no se configuró la conexión en ese dispositivo, hay que iniciar sesión una vez para activar la sincronización. Los tokens vencen a las 12 horas y se debe volver a iniciar sesión. Render Free puede suspender el backend cuando no se usa; PostgreSQL de Supabase conserva los datos y la aplicación intenta reconectarse al volver a estar disponible.
 
 El endpoint de login limita intentos, el resto de la API y Socket.IO requieren un token temporal, y solo se aceptan las claves de datos definidas por la aplicación. La contraseña y la cadena de base de datos se configuran únicamente como secretos del servidor; no deben incluirse en archivos del frontend.
+
+### Cuentas y perfil personalizado
+
+El inicio de sesión individual usa `POST /api/auth/login` con `username` y `password`; `GET /api/auth/me` devuelve el perfil y `layout_config`. El frontend guarda el token de sesión, nunca la contraseña. Los tokens de usuario no tienen acceso a la sincronización compartida ni a su canal de Socket.IO.
+
+Antes de habilitar el login, ejecutar una vez `npm run migrate:user-passwords` desde un entorno confiable con `DATABASE_URL` apuntando a Supabase. La migración convierte los valores existentes a hashes scrypt, renombra `password` a `password_hash` y elimina la columna con texto plano dentro de una transacción. Hacé una copia de seguridad antes de ejecutarla; el hash no vuelve segura una contraseña débil como la de prueba del SQL.
+
+El perfil cargado está disponible como `window.AAAccount`, incluyendo `layout_config`; la aplicación todavía no implementa el dibujo del lienzo/sticker ni endpoints aislados por usuario para trabajos e inventario. La sincronización existente con `APP_PASSWORD` sigue usando un estado global compartido y debe tratarse como una función separada.

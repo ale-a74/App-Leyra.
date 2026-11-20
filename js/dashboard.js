@@ -6,26 +6,22 @@
       document.getElementById('metric-active-jobs').innerText = activeCount;
       document.getElementById('metric-total-clients').innerText = clients.length;
       document.getElementById('metric-completed-jobs').innerText = completedCount;
-      document.getElementById('metric-pending-quotes').innerText = '4';
+      document.getElementById('metric-pending-quotes').innerText = quotes.length;
 
-      // Systems breakdown percentages
-      const totalOrders = orders.length || 1;
-      const cctvCount = orders.filter(o => o.type.includes('CCTV')).length;
-      const alarmCount = orders.filter(o => o.type.includes('Alarma')).length;
-      const accessCount = orders.filter(o => o.type.includes('Acceso')).length;
+      const totalOrders = orders.length;
+      const normalizedType = order => String(order.type || '').toLocaleLowerCase();
+      const workTypes = [
+        { id: 'printing', matches: type => type.includes('impresión') || type.includes('impresion') || type.includes('sticker') },
+        { id: 'sublimation', matches: type => type.includes('sublim') },
+        { id: 'design', matches: type => type.includes('diseño') || type.includes('diseno') }
+      ];
 
-      const cctvPct = Math.round((cctvCount / totalOrders) * 100);
-      const alarmPct = Math.round((alarmCount / totalOrders) * 100);
-      const accessPct = Math.round((accessCount / totalOrders) * 100);
-
-      document.getElementById('stat-cctv-percent').innerText = `${cctvPct}%`;
-      document.getElementById('stat-cctv-bar').style.width = `${cctvPct}%`;
-
-      document.getElementById('stat-alarm-percent').innerText = `${alarmPct}%`;
-      document.getElementById('stat-alarm-bar').style.width = `${alarmPct}%`;
-
-      document.getElementById('stat-access-percent').innerText = `${accessPct}%`;
-      document.getElementById('stat-access-bar').style.width = `${accessPct}%`;
+      workTypes.forEach(({ id, matches }) => {
+        const count = orders.filter(order => matches(normalizedType(order))).length;
+        const percentage = totalOrders ? Math.round((count / totalOrders) * 100) : 0;
+        document.getElementById(`stat-${id}-percent`).innerText = `${percentage}%`;
+        document.getElementById(`stat-${id}-bar`).style.width = `${percentage}%`;
+      });
 
       // Render Dashboard Orders List
       const container = document.getElementById('dashboard-orders-list');
@@ -49,7 +45,7 @@
               <span>${escapeHtml(o.address)}</span>
             </p>
           </div>
-          <button onclick="switchTab('orders')" class="text-xs text-slate-400 hover:text-white p-2">
+          <button onclick="switchTab('orders')" class="text-xs text-slate-400 hover:text-brand-700 p-2" aria-label="Ver órdenes">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>

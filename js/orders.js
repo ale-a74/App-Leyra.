@@ -2,12 +2,32 @@
     function renderOrders() {
       const search = document.getElementById('order-search').value.toLowerCase();
       const statusFilter = document.getElementById('order-status-filter').value;
-      const typeFilter = document.getElementById('order-type-filter').value;
+      const typeSelect = document.getElementById('order-type-filter');
+      const selectedType = typeSelect.value;
+      const orderTypes = [...new Set([
+        'Impresión de stickers',
+        'Sublimación de tazas',
+        'Sublimación de prendas',
+        'Diseño personalizado',
+        'Otro trabajo',
+        ...orders.map(order => order.type).filter(type => type && ![
+          'Cámaras CCTV',
+          'Alarma Anti-Intrusión',
+          'Control de Acceso',
+          'Mantenimiento General',
+          'Cerco Eléctrico',
+          'Reparación Electrónica'
+        ].includes(type))
+      ])];
+      typeSelect.replaceChildren(new Option('Todos los trabajos', 'ALL'));
+      orderTypes.forEach(type => typeSelect.add(new Option(type, type)));
+      typeSelect.value = orderTypes.includes(selectedType) ? selectedType : 'ALL';
+      const typeFilter = typeSelect.value;
 
       const filtered = orders.filter(o => {
-        const matchesSearch = o.id.toLowerCase().includes(search) ||
-                              o.clientName.toLowerCase().includes(search) ||
-                              o.address.toLowerCase().includes(search);
+        const matchesSearch = String(o.id || '').toLowerCase().includes(search) ||
+                              String(o.clientName || '').toLowerCase().includes(search) ||
+                              String(o.address || '').toLowerCase().includes(search);
         const matchesStatus = statusFilter === 'ALL' || o.status === statusFilter;
         const matchesType = typeFilter === 'ALL' || o.type === typeFilter;
 
@@ -109,7 +129,7 @@
             <td colspan="7" class="px-4 pb-4">
               <div class="grid gap-4 rounded-xl border border-slate-700/70 bg-slate-950/70 p-4 sm:grid-cols-2">
                 <div>
-                  <h3 class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Descripción del servicio</h3>
+                  <h3 class="mb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-500">Detalles del trabajo</h3>
                   <p class="whitespace-pre-wrap text-xs leading-relaxed text-slate-300">${description}</p>
                 </div>
                 <div>

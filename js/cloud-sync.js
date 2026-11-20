@@ -1,9 +1,9 @@
 (() => {
-  const STORAGE_URL_KEY = 'leyra_cloud_url';
-  const STORAGE_TOKEN_KEY = 'leyra_cloud_token';
-  const PENDING_KEY = 'leyra_pending_sync';
+  const STORAGE_URL_KEY = 'aa_sublimaciones_cloud_url';
+  const STORAGE_TOKEN_KEY = 'aa_sublimaciones_cloud_token';
+  const PENDING_KEY = 'aa_sublimaciones_pending_sync';
   const SYNC_KEYS = [
-    'clients', 'orders', 'inventory', 'inventoryCategories', 'objects',
+    'clients', 'orders', 'inventory', 'inventoryCategories',
     'quotes', 'quoteServices', 'quoteKits', 'quoteBranding'
   ];
   let socket;
@@ -223,22 +223,12 @@
   function createSyncUi() {
     const control = document.createElement('button');
     control.type = 'button';
-    control.className = 'mx-4 my-3 rounded-xl border border-slate-700 bg-slate-800/60 p-3 text-left text-xs text-slate-300 hover:bg-slate-800 no-print';
-    const savedDollarRate = Number(localStorage.getItem('securtech_dollarRate'));
-    const savedDollarSource = localStorage.getItem('securtech_dollarRateSource');
-    const hasSavedBankRate = Number.isFinite(savedDollarRate) && savedDollarRate > 0 && savedDollarSource === 'bna';
+    control.className = 'mx-4 my-3 rounded-xl border border-slate-700 bg-slate-800/60 p-3 text-left text-xs text-white hover:bg-slate-800 no-print';
     control.innerHTML = '<span class="flex items-center gap-2"><i class="fa-solid fa-cloud"></i><span>Sincronización</span></span><span id="cloud-sync-status" class="mt-1 block text-[10px] text-amber-400">Guardado en este dispositivo</span>';
     statusElement = control.querySelector('#cloud-sync-status');
     control.addEventListener('click', () => showSetupModal());
 
-    const dollarRateBox = document.createElement('div');
-    dollarRateBox.className = 'mx-4 mt-3 rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-2 no-print';
-    dollarRateBox.innerHTML = `
-      <span class="block text-[10px] uppercase tracking-wider text-slate-400">Dólar hoy · Banco Nación</span>
-      <strong id="cloud-dollar-rate" class="mt-1 block text-sm text-white">${hasSavedBankRate ? `$ ${savedDollarRate.toLocaleString('es-AR', { minimumFractionDigits: 2 })} ARS` : 'Consultando…'}</strong>
-      <span id="cloud-dollar-rate-status" class="mt-1 block text-[10px] text-slate-500">Cotización de venta</span>`;
     const sidebar = document.getElementById('sidebar');
-    sidebar?.append(dollarRateBox);
     sidebar?.append(control);
     window.initializeDollarRate?.();
 
@@ -248,12 +238,12 @@
     overlay.innerHTML = `
       <form class="w-full max-w-md space-y-4 rounded-2xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
         <div>
-          <h2 class="text-lg font-bold text-white">Sincronizar Leyra Seguridad</h2>
+          <h2 class="text-lg font-bold text-white">Sincronizar AA Sublimaciones</h2>
           <p class="mt-1 text-xs text-slate-400">Los cambios se guardan en este dispositivo y se sincronizan con Render cuando hay conexión.</p>
         </div>
         <div>
           <label for="cloud-api-url" class="mb-1 block text-xs font-medium text-slate-300">URL HTTPS del servidor</label>
-          <input id="cloud-api-url" type="url" required placeholder="https://leyra-seguridad-api.onrender.com" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
+          <input id="cloud-api-url" type="url" required placeholder="https://tu-api-aa-sublimaciones.onrender.com" class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white">
         </div>
         <div>
           <label for="cloud-password" class="mb-1 block text-xs font-medium text-slate-300">Contraseña de acceso compartida</label>
@@ -262,8 +252,8 @@
         <p id="cloud-sync-error" class="hidden text-sm text-rose-400" role="alert"></p>
         <div class="flex flex-wrap justify-end gap-2 border-t border-slate-800 pt-4">
           <button type="button" data-action="logout" class="hidden rounded-xl bg-rose-950 px-3 py-2 text-sm text-rose-300 hover:bg-rose-900">Cerrar sesión en este dispositivo</button>
-          <button type="button" data-action="offline" class="rounded-xl bg-slate-800 px-3 py-2 text-sm text-slate-300 hover:bg-slate-700">Seguir sin conexión</button>
-          <button type="button" data-action="cancel" class="rounded-xl bg-slate-800 px-3 py-2 text-sm text-slate-300 hover:bg-slate-700">Cancelar</button>
+          <button type="button" data-action="offline" class="rounded-xl bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Seguir sin conexión</button>
+          <button type="button" data-action="cancel" class="rounded-xl bg-slate-800 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-700">Cancelar</button>
           <button type="submit" class="rounded-xl bg-sky-700 px-4 py-2 text-sm font-semibold text-white hover:bg-sky-600">Conectar</button>
         </div>
       </form>`;
@@ -284,7 +274,7 @@
         overlay.classList.add('hidden');
         window.initializeAppPage();
       } catch (connectionError) {
-        console.error('No se pudo conectar al servidor de Leyra Seguridad:', connectionError);
+        console.error('No se pudo conectar al servidor de AA Sublimaciones:', connectionError);
         error.textContent = connectionError.message;
         error.classList.remove('hidden');
       } finally {
@@ -325,8 +315,8 @@
       return false;
     }
     if (!getToken()) {
-      showSetupModal();
-      return true;
+      setStatus(pendingWrites.size ? 'Guardado localmente; pendiente de sincronización' : 'Solo en este dispositivo');
+      return false;
     }
     try {
       activeBaseUrl = baseUrl;

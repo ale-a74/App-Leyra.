@@ -33,14 +33,14 @@ function configureAutoUpdates() {
   autoUpdater.autoDownload = false;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('error', error => {
-    console.error('No se pudo actualizar Leyra Seguridad:', error);
+    console.error('No se pudo actualizar AA Sublimaciones:', error);
   });
   autoUpdater.on('update-available', async updateInfo => {
     try {
       const { response } = await showUpdateDialog({
         type: 'info',
         title: 'Actualización disponible',
-        message: `Hay una nueva versión de Leyra Seguridad (${updateInfo.version}).`,
+        message: `Hay una nueva versión de AA Sublimaciones (${updateInfo.version}).`,
         detail: 'Podés descargarla ahora; la aplicación se actualizará al cerrarla.',
         buttons: ['Descargar actualización', 'Más tarde'],
         defaultId: 0,
@@ -70,7 +70,7 @@ function configureAutoUpdates() {
 
   setTimeout(() => {
     autoUpdater.checkForUpdates().catch(error => {
-      console.error('No se pudo buscar actualizaciones de Leyra Seguridad:', error);
+      console.error('No se pudo buscar actualizaciones de AA Sublimaciones:', error);
     });
   }, 8000);
 }
