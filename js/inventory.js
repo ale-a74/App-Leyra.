@@ -46,7 +46,7 @@
     function openInventoryItemModal() {
       editingInventoryId = null;
       document.getElementById('item-form').reset();
-      document.getElementById('item-modal-title').textContent = 'Agregar producto al inventario';
+      document.getElementById('item-modal-title').textContent = 'Agregar Material al Inventario';
       document.getElementById('item-submit-button').textContent = 'Guardar Insumo';
       document.getElementById('item-stock-fields').classList.remove('hidden');
       document.querySelectorAll('#item-stock-fields input').forEach(input => { input.disabled = false; });
@@ -119,10 +119,10 @@
               </span>
             </td>
             <td class="py-3.5 px-4 text-right space-x-1">
-              <button onclick="updateStock(this.dataset.itemId, -1)" data-item-id="${escapeHtml(item.id)}" aria-label="Restar stock de ${escapeHtml(item.name)}" title="Restar una unidad" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition">
+              <button onclick="updateStock(this.dataset.itemId, -1)" data-item-id="${escapeHtml(item.id)}" aria-label="Restar stock de ${escapeHtml(item.name)}" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold transition">
                 -
               </button>
-              <button onclick="updateStock(this.dataset.itemId, 1)" data-item-id="${escapeHtml(item.id)}" aria-label="Sumar stock de ${escapeHtml(item.name)}" title="Sumar una unidad" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-white rounded-lg text-xs font-bold transition">
+              <button onclick="updateStock(this.dataset.itemId, 1)" data-item-id="${escapeHtml(item.id)}" aria-label="Sumar stock de ${escapeHtml(item.name)}" class="w-7 h-7 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs font-bold transition">
                 +
               </button>
               <button onclick="editInventoryItem(this.dataset.itemId)" data-item-id="${escapeHtml(item.id)}" aria-label="Editar ${escapeHtml(item.name)}" title="Editar insumo" class="p-1.5 text-slate-500 hover:text-brand-500 transition ml-2">

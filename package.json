@@ -1,14 +1,13 @@
 {
-  "name": "aa-sublimaciones-desktop",
+  "name": "leyra-seguridad-desktop",
   "version": "1.0.1",
-  "description": "Aplicación de escritorio para la gestión de AA Sublimaciones",
+  "description": "Aplicación de escritorio para la gestión de servicios de Leyra Seguridad",
   "private": true,
   "main": "main.js",
   "scripts": {
     "start": "electron .",
     "build": "electron-builder --win nsis",
     "server": "node server.js",
-    "migrate:user-passwords": "node scripts/migrate-user-passwords.js",
     "test:server": "node --test tests/server.test.js"
   },
   "engines": {
@@ -31,8 +30,8 @@
     "socket.io": "^4.8.4"
   },
   "build": {
-    "appId": "com.aa.sublimaciones",
-    "productName": "AA Sublimaciones",
+    "appId": "com.leyra.seguridad",
+    "productName": "Leyra Seguridad",
     "electronDist": "node_modules/electron/dist",
     "directories": {
       "output": "installer-build"
@@ -63,7 +62,7 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
-      "shortcutName": "AA Sublimaciones"
+      "shortcutName": "Leyra Seguridad"
     }
   }
 }

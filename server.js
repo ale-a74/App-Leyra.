@@ -5,7 +5,6 @@ const http = require('node:http');
 const path = require('node:path');
 const { Readable } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
-const { promisify } = require('node:util');
 const cors = require('cors');
 const express = require('express');
 const { rateLimit } = require('express-rate-limit');
@@ -13,7 +12,6 @@ const helmet = require('helmet');
 const jwt = require('jsonwebtoken');
 const { Pool } = require('pg');
 const { Server } = require('socket.io');
-const scrypt = promisify(crypto.scrypt);
 
 const SYNC_KEYS = new Set([
   'clients',
@@ -43,66 +41,11 @@ function validateConfig(config) {
   }
 }
 
-async function ensureAccountSchema(db) {
-  await db.query(
-    'CREATE TABLE IF NOT EXISTS public.usuarios (' +
-    'id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ' +
-    'username TEXT NOT NULL, ' +
-    'password_hash TEXT NOT NULL, ' +
-    "nombre_mostrar TEXT NOT NULL DEFAULT '', " +
-    "subtitulo TEXT NOT NULL DEFAULT '', " +
-    "tema_color TEXT NOT NULL DEFAULT 'blue', " +
-    "layout_config JSONB NOT NULL DEFAULT '{}'::jsonb, " +
-    'created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())'
-  );
-  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS password_hash TEXT");
-  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS nombre_mostrar TEXT NOT NULL DEFAULT ''");
-  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS subtitulo TEXT NOT NULL DEFAULT ''");
-  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS tema_color TEXT NOT NULL DEFAULT 'blue'");
-  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS layout_config JSONB NOT NULL DEFAULT '{}'::jsonb");
-  await db.query(
-    'CREATE UNIQUE INDEX IF NOT EXISTS usuarios_username_unique_idx ON public.usuarios (username)'
-  );
-}
-
 function signInToken(password, appPassword, jwtSecret) {
   const supplied = crypto.createHmac('sha256', jwtSecret).update(password).digest();
   const expected = crypto.createHmac('sha256', jwtSecret).update(appPassword).digest();
   if (!crypto.timingSafeEqual(supplied, expected)) return null;
-  return jwt.sign({ sub: 'aa-sublimaciones-app', scope: 'shared' }, jwtSecret, { expiresIn: '12h' });
-}
-
-async function hashPassword(password, salt = crypto.randomBytes(16)) {
-  if (typeof password !== 'string') throw new TypeError('La contraseña debe ser texto.');
-  const hash = await scrypt(password, salt, 64);
-  return `scrypt$${salt.toString('base64url')}$${hash.toString('base64url')}`;
-}
-
-function parsePasswordHash(encodedHash) {
-  if (typeof encodedHash !== 'string') return null;
-  const [algorithm, encodedSalt, encodedDigest, extra] = encodedHash.split('$');
-  if (algorithm !== 'scrypt' || !encodedSalt || !encodedDigest || extra !== undefined) return null;
-
-  const salt = Buffer.from(encodedSalt, 'base64url');
-  const expected = Buffer.from(encodedDigest, 'base64url');
-  if (salt.length !== 16 || expected.length !== 64) return null;
-  return { salt, expected };
-}
-
-function isPasswordHash(encodedHash) {
-  return parsePasswordHash(encodedHash) !== null;
-}
-
-async function verifyPassword(password, encodedHash) {
-  if (typeof password !== 'string') return false;
-  const parsed = parsePasswordHash(encodedHash);
-  if (!parsed) return false;
-  const actual = await scrypt(password, parsed.salt, parsed.expected.length);
-  return crypto.timingSafeEqual(actual, parsed.expected);
-}
-
-function signAccountToken(userId, jwtSecret) {
-  return jwt.sign({ sub: userId, scope: 'account' }, jwtSecret, { expiresIn: '12h' });
+  return jwt.sign({ sub: 'leyra-app' }, jwtSecret, { expiresIn: '12h' });
 }
 
 function requireAuthentication(jwtSecret) {
@@ -124,9 +67,7 @@ function attachRealtime(server, { jwtSecret, corsOptions }) {
   io.use((socket, next) => {
     const token = socket.handshake.auth?.token;
     try {
-      const auth = jwt.verify(token, jwtSecret);
-      if (auth.scope === 'account') throw new Error('Las cuentas no usan el canal compartido.');
-      socket.data.auth = auth;
+      socket.data.auth = jwt.verify(token, jwtSecret);
       next();
     } catch {
       next(new Error('Sesión no válida.'));
@@ -304,46 +245,7 @@ function createApp({
     standardHeaders: 'draft-8',
     legacyHeaders: false,
     message: { error: 'Demasiados intentos. Esperá unos minutos e intentá nuevamente.' }
-  }), async (req, res, next) => {
-    if (Object.hasOwn(req.body || {}, 'username')) {
-      const username = typeof req.body.username === 'string' ? req.body.username.trim() : '';
-      const password = typeof req.body.password === 'string' ? req.body.password : '';
-      if (!username || username.length > 64 || !password || password.length > 1024) {
-        res.status(401).json({ error: 'Nombre de usuario o contraseña incorrectos.' });
-        return;
-      }
-
-      try {
-        const { rows } = await db.query(
-          'SELECT id, username, password_hash, nombre_mostrar, subtitulo, tema_color, layout_config ' +
-          'FROM usuarios WHERE username = $1 LIMIT 1',
-          [username]
-        );
-        const user = rows[0];
-        if (!user || !await verifyPassword(password, user.password_hash)) {
-          res.status(401).json({ error: 'Nombre de usuario o contraseña incorrectos.' });
-          return;
-        }
-
-        const profile = {
-          id: user.id,
-          username: user.username,
-          nombre_mostrar: user.nombre_mostrar,
-          subtitulo: user.subtitulo,
-          tema_color: user.tema_color,
-          layout_config: user.layout_config || {}
-        };
-        res.json({ token: signAccountToken(String(user.id), jwtSecret), user: profile });
-      } catch (error) {
-        if (error.code === '42P01' || error.code === '42703') {
-          res.status(503).json({ error: 'La tabla de usuarios necesita la migración segura antes de iniciar sesión.' });
-          return;
-        }
-        next(error);
-      }
-      return;
-    }
-
+  }), (req, res) => {
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const token = signInToken(password, appPassword, jwtSecret);
     if (!token) {
@@ -353,105 +255,8 @@ function createApp({
     res.json({ token });
   });
 
-  app.post('/api/auth/register', rateLimit({
-    windowMs: 15 * 60 * 1000,
-    limit: 5,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { error: 'Demasiados intentos de registro. Esperá unos minutos e intentá nuevamente.' }
-  }), async (req, res, next) => {
-    const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
-    const password = typeof req.body?.password === 'string' ? req.body.password : '';
-    const displayName = typeof req.body?.nombre_mostrar === 'string' ? req.body.nombre_mostrar.trim() : '';
-    if (!/^[a-z0-9._-]{3,64}$/.test(username)) {
-      res.status(400).json({ error: 'El usuario debe tener entre 3 y 64 caracteres: letras, números, punto, guion o guion bajo.' });
-      return;
-    }
-    if (password.length < 12 || password.length > 1024) {
-      res.status(400).json({ error: 'La contraseña debe tener entre 12 y 1024 caracteres.' });
-      return;
-    }
-    if (!displayName || displayName.length > 80) {
-      res.status(400).json({ error: 'Ingresá un nombre para mostrar de hasta 80 caracteres.' });
-      return;
-    }
-
-    try {
-      const passwordHash = await hashPassword(password);
-      const { rows } = await db.query(
-        'INSERT INTO usuarios (username, password_hash, nombre_mostrar, subtitulo, tema_color, layout_config) ' +
-        "VALUES ($1, $2, $3, '', 'blue', '{}'::jsonb) " +
-        'RETURNING id, username, nombre_mostrar, subtitulo, tema_color, layout_config',
-        [username, passwordHash, displayName]
-      );
-      const user = rows[0];
-      if (!user) throw new Error('No se pudo crear la cuenta.');
-      const profile = {
-        id: user.id,
-        username: user.username,
-        nombre_mostrar: user.nombre_mostrar,
-        subtitulo: user.subtitulo,
-        tema_color: user.tema_color,
-        layout_config: user.layout_config || {}
-      };
-      res.status(201).json({ token: signAccountToken(String(user.id), jwtSecret), user: profile });
-    } catch (error) {
-      if (error.code === '23505') {
-        res.status(409).json({ error: 'Ese nombre de usuario ya está registrado.' });
-        return;
-      }
-      if (error.code === '42P01' || error.code === '42703' || error.code === '42P10') {
-        res.status(503).json({ error: 'El registro no está disponible porque la tabla de usuarios requiere configuración.' });
-        return;
-      }
-      next(error);
-    }
-  });
-
   const authenticate = requireAuthentication(jwtSecret);
-  const authenticateAccount = (req, res, next) => authenticate(req, res, () => {
-    if (req.auth.scope !== 'account' || typeof req.auth.sub !== 'string') {
-      res.status(403).json({ error: 'Se requiere una sesión de usuario.' });
-      return;
-    }
-    next();
-  });
-  const authenticateShared = (req, res, next) => authenticate(req, res, () => {
-    if (req.auth.scope === 'account') {
-      res.status(403).json({ error: 'La sesión de usuario no tiene acceso a la sincronización compartida.' });
-      return;
-    }
-    next();
-  });
-
-  app.get('/api/auth/me', authenticateAccount, async (req, res, next) => {
-    try {
-      const { rows } = await db.query(
-        'SELECT id, username, nombre_mostrar, subtitulo, tema_color, layout_config ' +
-        'FROM usuarios WHERE id = $1 LIMIT 1',
-        [req.auth.sub]
-      );
-      if (!rows[0]) {
-        res.status(401).json({ error: 'La cuenta ya no está disponible. Iniciá sesión nuevamente.' });
-        return;
-      }
-      const user = rows[0];
-      res.json({
-        user: {
-          id: user.id,
-          username: user.username,
-          nombre_mostrar: user.nombre_mostrar,
-          subtitulo: user.subtitulo,
-          tema_color: user.tema_color,
-          layout_config: user.layout_config || {}
-        }
-      });
-    } catch (error) {
-      next(error);
-    }
-  });
-
-  app.get('/api/data', authenticateShared, async (req, res, next) => {
+  app.get('/api/data', authenticate, async (req, res, next) => {
     try {
       const { rows } = await db.query('SELECT key, value FROM app_state');
       res.json({ data: Object.fromEntries(rows.map(row => [row.key, row.value])) });
@@ -460,7 +265,7 @@ function createApp({
     }
   });
 
-  app.post('/api/data/bootstrap', authenticateShared, async (req, res, next) => {
+  app.post('/api/data/bootstrap', authenticate, async (req, res, next) => {
     const validationError = validateDataEntries(req.body?.data, MAX_BOOTSTRAP_BYTES);
     if (validationError) return res.status(400).json({ error: validationError });
 
@@ -497,7 +302,7 @@ function createApp({
     }
   });
 
-  app.put('/api/data/:key', authenticateShared, async (req, res, next) => {
+  app.put('/api/data/:key', authenticate, async (req, res, next) => {
     const { key } = req.params;
     const validationError = validateDataEntries({ [key]: req.body?.value }, MAX_VALUE_BYTES);
     if (validationError) return res.status(400).json({ error: validationError });
@@ -515,7 +320,7 @@ function createApp({
     }
   });
 
-  const pages = ['dashboard.html', 'clientes.html', 'ordenes.html', 'presupuestos.html', 'inventario.html'];
+  const pages = ['dashboard.html', 'clientes.html', 'ordenes.html', 'presupuestos.html', 'equipos.html', 'inventario.html'];
   app.get('/', (req, res) => res.sendFile(path.join(__dirname, 'dashboard.html')));
   for (const page of pages) {
     app.get(`/${page}`, (req, res) => res.sendFile(path.join(__dirname, page)));
@@ -552,7 +357,6 @@ async function startServer() {
     'CREATE TABLE IF NOT EXISTS app_state (' +
     'key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())'
   );
-  await ensureAccountSchema(db);
 
   const allowedOrigins = (process.env.CORS_ORIGIN || '')
     .split(',')
@@ -570,7 +374,7 @@ async function startServer() {
   io = attachRealtime(server, { jwtSecret: config.JWT_SECRET, corsOptions });
 
   server.listen(Number(process.env.PORT) || 3000, '0.0.0.0', () => {
-    console.log(`API de AA Sublimaciones escuchando en el puerto ${server.address().port}`);
+    console.log(`API de Leyra Seguridad escuchando en el puerto ${server.address().port}`);
   });
 
   const shutdown = () => {
@@ -583,20 +387,9 @@ async function startServer() {
 
 if (require.main === module) {
   startServer().catch(error => {
-    console.error('No se pudo iniciar el backend de AA Sublimaciones:', error);
+    console.error('No se pudo iniciar el backend de Leyra Seguridad:', error);
     process.exitCode = 1;
   });
 }
 
-module.exports = {
-  attachRealtime,
-  createApp,
-  ensureAccountSchema,
-  hashPassword,
-  isPasswordHash,
-  signInToken,
-  signAccountToken,
-  validateConfig,
-  validateDataEntries,
-  verifyPassword
-};
+module.exports = { attachRealtime, createApp, signInToken, validateConfig, validateDataEntries };

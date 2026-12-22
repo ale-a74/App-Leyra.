@@ -74,7 +74,9 @@
       
       if (typeof populateClientDropdown === 'function') populateClientDropdown();
       populateQuoteClientDropdown();
+      populateObjectClientDropdown();
       renderClients();
+      if (typeof renderObjects === 'function') renderObjects();
       if (typeof renderDashboard === 'function') renderDashboard();
       closeModal('new-client-modal');
       document.getElementById('client-form').reset();
@@ -88,6 +90,8 @@
         renderClients();
         if (typeof populateClientDropdown === 'function') populateClientDropdown();
         populateQuoteClientDropdown();
+        populateObjectClientDropdown();
+        if (typeof renderObjects === 'function') renderObjects();
         if (typeof renderDashboard === 'function') renderDashboard();
         showToast('Cliente eliminado');
       }
