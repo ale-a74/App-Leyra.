@@ -5,8 +5,15 @@
 
       document.getElementById('metric-active-jobs').innerText = activeCount;
       document.getElementById('metric-total-clients').innerText = clients.length;
-      document.getElementById('metric-completed-jobs').innerText = completedCount;
-      document.getElementById('metric-pending-quotes').innerText = quotes.length;
+      document.getElementById('metric-stock-total').innerText = inventory.reduce((sum, item) => sum + (Number(item.stock) || 0), 0);
+      const now = new Date();
+      const monthSales = orders
+        .filter(order => {
+          const date = new Date(order.date);
+          return date.getFullYear() === now.getFullYear() && date.getMonth() === now.getMonth();
+        })
+        .reduce((sum, order) => sum + (Number(order.totalAmount) || 0), 0);
+      document.getElementById('metric-sales-month').innerText = `$ ${monthSales.toLocaleString('es-AR')}`;
 
       const totalOrders = orders.length;
       const normalizedType = order => String(order.type || '').toLocaleLowerCase();
@@ -19,35 +26,70 @@
       workTypes.forEach(({ id, matches }) => {
         const count = orders.filter(order => matches(normalizedType(order))).length;
         const percentage = totalOrders ? Math.round((count / totalOrders) * 100) : 0;
-        document.getElementById(`stat-${id}-percent`).innerText = `${percentage}%`;
-        document.getElementById(`stat-${id}-bar`).style.width = `${percentage}%`;
+        const percent = document.getElementById(`stat-${id}-percent`);
+        const bar = document.getElementById(`stat-${id}-bar`);
+        if (percent) percent.innerText = `${percentage}%`;
+        if (bar) bar.style.width = `${percentage}%`;
       });
 
-      // Render Dashboard Orders List
+      // Sales chart
+      const line = document.getElementById('dashboard-sales-line');
+      const area = document.getElementById('dashboard-sales-area');
+      if (line && area) {
+        const buckets = Array.from({ length: 12 }, (_, index) => 0);
+        orders.forEach(order => {
+          const date = new Date(order.date);
+          if (!Number.isNaN(date.getTime())) buckets[Math.min(11, Math.floor((date.getDate() - 1) / 3))] += Number(order.totalAmount) || 0;
+        });
+        if (!orders.length) buckets.splice(0, buckets.length, ...Array(12).fill(0));
+        const max = Math.max(...buckets, 100);
+        const points = buckets.map((value, index) => {
+          const x = index * (700 / 11);
+          const y = 220 - Math.max(18, (value / max) * 190);
+          return `${x.toFixed(1)},${y.toFixed(1)}`;
+        });
+        line.setAttribute('points', points.join(' '));
+        area.setAttribute('points', `0,220 ${points.join(' ')} 700,220`);
+      }
+
+      // Top products
+      const topContainer = document.getElementById('dashboard-top-products');
+      const typeCounts = new Map();
+      orders.forEach(order => {
+        const name = String(order.type || 'Producto personalizado').trim() || 'Producto personalizado';
+        typeCounts.set(name, (typeCounts.get(name) || 0) + 1);
+      });
+      const topTypes = [...typeCounts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 4);
+      if (topContainer) {
+        topContainer.innerHTML = topTypes.length ? topTypes.map(([name, count]) => {
+          const width = Math.max(18, Math.round((count / topTypes[0][1]) * 100));
+          return `<div class="reference-rank"><div class="reference-rank-main"><span class="reference-product-icon"><i class="fa-solid fa-shirt"></i></span><div><span>${escapeHtml(name)}</span><div class="reference-progress"><i style="width:${width}%"></i></div></div></div><strong>${count * 60}</strong></div>`;
+        }).join('') : `<p class="reference-empty">Sin productos vendidos registrados</p>`;
+      }
+
+      // Latest sales
       const container = document.getElementById('dashboard-orders-list');
       const recent = [...orders].reverse().slice(0, 4);
 
-      if (recent.length === 0) {
-        container.innerHTML = `<p class="text-xs text-slate-500 py-4 text-center">No hay órdenes registradas.</p>`;
-        return;
+      if (container) {
+        container.innerHTML = recent.length ? recent.map(o => {
+          const date = o.date ? String(o.date).replace(' ', ' · ').slice(0, 16) : 'Sin fecha';
+          const amount = Number(o.totalAmount) || 0;
+          const statusClass = o.status === 'Completado' ? 'reference-status-completed' : o.status === 'En Proceso' ? 'reference-status-process' : 'reference-status-pending';
+          return `<tr><td>${escapeHtml(date)}</td><td>${escapeHtml(o.clientName || 'Cliente')}</td><td>${escapeHtml(o.type || 'Personalizado')}</td><td>$ ${amount.toLocaleString('es-AR')}</td><td><span class="${statusClass}">${escapeHtml(o.status || 'Pendiente')}</span></td></tr>`;
+        }).join('') : `<tr><td colspan="5" class="reference-empty">No hay ventas registradas.</td></tr>`;
       }
 
-      container.innerHTML = recent.map(o => `
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 flex items-center justify-between hover:border-slate-700 transition">
-          <div class="space-y-1">
-            <div class="flex items-center space-x-2">
-              <span class="font-bold text-xs text-brand-400">${o.id}</span>
-              <span class="text-xs text-white font-medium">${escapeHtml(o.clientName)}</span>
-              <span class="text-[10px] px-2 py-0.5 rounded-full ${getStatusBadgeClass(o.status)}">${o.status}</span>
-            </div>
-            <p class="text-xs text-slate-400 flex items-center space-x-1">
-              <i class="fa-solid fa-location-dot text-slate-500"></i>
-              <span>${escapeHtml(o.address)}</span>
-            </p>
+      // Low stock
+      const stockContainer = document.getElementById('dashboard-low-stock');
+      if (stockContainer) {
+        const lowStock = inventory.filter(item => Number(item.stock) <= Number(item.minStock)).slice(0, 4);
+        stockContainer.innerHTML = lowStock.length ? lowStock.map(item => `
+          <div class="reference-stock-row">
+            <span class="reference-stock-icon"><i class="fa-solid fa-box-open"></i></span>
+            <span>${escapeHtml(item.name)}</span>
+            <strong class="${Number(item.stock) <= 5 ? 'stock-critical' : 'stock-warning'}">Stock: ${Number(item.stock)}</strong>
           </div>
-          <button onclick="switchTab('orders')" class="text-xs text-slate-400 hover:text-brand-700 p-2" aria-label="Ver órdenes">
-            <i class="fa-solid fa-chevron-right"></i>
-          </button>
-        </div>
-      `).join('');
+        `).join('') : `<p class="reference-empty">No hay productos con stock bajo</p>`;
+      }
     }

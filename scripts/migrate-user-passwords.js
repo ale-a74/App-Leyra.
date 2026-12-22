@@ -1,7 +1,7 @@
 require('dotenv').config();
 
 const { Pool } = require('pg');
-const { hashPassword, isPasswordHash } = require('../server');
+const { ensureAccountSchema, hashPassword, isPasswordHash } = require('../server');
 
 async function migratePasswords() {
   if (!process.env.DATABASE_URL) {
@@ -14,6 +14,7 @@ async function migratePasswords() {
 
   try {
     await client.query('BEGIN');
+    await ensureAccountSchema(client);
     const { rows: columnRows } = await client.query(
       `SELECT column_name
        FROM information_schema.columns

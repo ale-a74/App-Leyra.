@@ -1,60 +1,91 @@
 (() => {
   const API_URL_KEY = 'aa_sublimaciones_account_api_url';
+  const CLOUD_API_URL_KEY = 'aa_sublimaciones_cloud_url';
   const ACCOUNT_TOKEN_KEY = 'aa_sublimaciones_account_token';
+  const DEFAULT_API_URL = 'https://leyra-seguridad-api.onrender.com';
   const accountButton = document.getElementById('account-menu-button');
   const accountMenu = document.getElementById('account-menu');
   const loginAction = document.getElementById('account-login-action');
   const logoutAction = document.getElementById('account-logout-action');
   const accountName = document.querySelector('[data-account-name]');
   const accountSubtitle = document.querySelector('[data-account-subtitle]');
+  const accountDisplay = document.querySelector('[data-account-display]');
   if (!accountButton || !accountMenu || !loginAction || !logoutAction || !accountName || !accountSubtitle) return;
 
   const loginModal = document.createElement('div');
   loginModal.id = 'account-login-modal';
-  loginModal.className = 'fixed inset-0 z-[70] hidden items-center justify-center bg-black/70 p-4 no-print';
-  loginModal.setAttribute('aria-hidden', 'true');
+  loginModal.className = 'account-login-required fixed inset-0 items-center justify-center p-4 no-print';
+  loginModal.setAttribute('aria-hidden', 'false');
   loginModal.innerHTML = `
-    <section role="dialog" aria-modal="true" aria-labelledby="account-login-title" class="w-full max-w-md rounded-2xl border border-slate-200 bg-slate-900 p-6 shadow-2xl">
-      <div class="mb-5 flex items-start justify-between gap-4">
-        <div>
-          <h2 id="account-login-title" class="text-lg font-bold text-slate-800">Iniciar sesión</h2>
-          <p class="mt-1 text-sm text-slate-500">Ingresá con tu nombre de usuario para cargar tu perfil y diseño personalizado.</p>
-        </div>
-        <button type="button" data-account-close aria-label="Cerrar" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">
-          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
-        </button>
+    <section role="dialog" aria-modal="true" aria-labelledby="account-login-title" class="account-login-card w-full max-w-md rounded-2xl border border-slate-200 bg-slate-900 p-6 shadow-2xl">
+      <div class="account-login-brand">
+        <img src="assets/logo.png" alt="AA Sublimaciones">
       </div>
-      <p class="mb-5 rounded-xl border border-brand-100 bg-brand-50 p-3 text-sm text-brand-800" role="note">
-        La contraseña se envía al servidor por HTTPS y no se guarda en este dispositivo.
-      </p>
+      <div class="mb-5 text-center">
+        <div>
+          <h2 id="account-login-title" class="text-xl font-bold text-slate-800">Iniciar sesión</h2>
+          <p class="mt-2 text-sm text-slate-500">Ingresá a tu cuenta para continuar con AA Sublimaciones.</p>
+        </div>
+      </div>
       <form id="account-login-form" class="space-y-4">
-        <label for="account-api-url" class="block text-sm font-medium text-slate-700">
-          URL del servidor
-          <input id="account-api-url" type="url" required autocomplete="url" placeholder="https://tu-api-aa-sublimaciones.onrender.com" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none">
+        <label id="account-display-name-field" for="account-display-name" class="account-login-label hidden block text-sm font-medium text-slate-700">
+          Nombre para mostrar
+          <input id="account-display-name" type="text" maxlength="80" autocomplete="name" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none">
         </label>
-        <label for="account-username" class="block text-sm font-medium text-slate-700">
+        <label for="account-username" class="account-login-label block text-sm font-medium text-slate-700">
           Nombre de usuario
           <input id="account-username" type="text" required maxlength="64" autocomplete="username" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none">
         </label>
-        <label for="account-password" class="block text-sm font-medium text-slate-700">
+        <label for="account-password" class="account-login-label block text-sm font-medium text-slate-700">
           Contraseña
           <input id="account-password" type="password" required maxlength="1024" autocomplete="current-password" class="mt-1 w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-sm text-slate-800 focus:border-brand-500 focus:outline-none">
         </label>
+        <div id="account-forgot-password-row" class="text-right">
+          <button id="account-forgot-password" type="button" class="account-login-link">Olvidé mi contraseña</button>
+        </div>
+        <p id="account-recovery-message" class="hidden text-sm" role="status">Para recuperar el acceso, comunicate con la persona administradora de AA Sublimaciones.</p>
         <p id="account-login-error" class="hidden text-sm font-medium text-rose-700" role="alert"></p>
-        <div class="flex justify-end gap-2 border-t border-slate-200 pt-4">
-          <button type="button" data-account-close class="rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-brand-400">Cancelar</button>
-          <button type="submit" class="rounded-xl bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-500 disabled:cursor-wait disabled:opacity-70">Iniciar sesión</button>
+        <div class="border-t border-slate-200 pt-4">
+          <button type="submit" class="account-login-submit w-full rounded-xl bg-brand-600 px-4 py-3 text-sm font-semibold text-white hover:bg-brand-500 disabled:cursor-wait disabled:opacity-70">Iniciar sesión</button>
         </div>
       </form>
+      <p class="account-login-switch mt-4 text-center text-sm">
+        <span id="account-mode-prompt">¿No tenés una cuenta?</span>
+        <button id="account-mode-switch" type="button" class="account-login-link">Registrate</button>
+      </p>
+      <p class="mt-4 text-center text-xs text-slate-500">Tu contraseña no se guarda en este dispositivo.</p>
     </section>`;
   document.body.append(loginModal);
 
   const loginForm = loginModal.querySelector('#account-login-form');
-  const apiUrlInput = loginModal.querySelector('#account-api-url');
+  const displayNameField = loginModal.querySelector('#account-display-name-field');
+  const displayNameInput = loginModal.querySelector('#account-display-name');
   const usernameInput = loginModal.querySelector('#account-username');
   const passwordInput = loginModal.querySelector('#account-password');
   const loginError = loginModal.querySelector('#account-login-error');
+  const recoveryMessage = loginModal.querySelector('#account-recovery-message');
+  const forgotPasswordButton = loginModal.querySelector('#account-forgot-password');
+  const modePrompt = loginModal.querySelector('#account-mode-prompt');
+  const modeSwitchButton = loginModal.querySelector('#account-mode-switch');
+  const title = loginModal.querySelector('#account-login-title');
   const submitButton = loginForm.querySelector('[type="submit"]');
+  let isRegistering = false;
+  usernameInput.focus();
+
+  function setAuthMode(registering) {
+    isRegistering = registering;
+    title.textContent = registering ? 'Crear cuenta' : 'Iniciar sesión';
+    displayNameField.classList.toggle('hidden', !registering);
+    displayNameInput.required = registering;
+    passwordInput.autocomplete = registering ? 'new-password' : 'current-password';
+    passwordInput.minLength = registering ? 12 : 0;
+    forgotPasswordButton.parentElement.classList.toggle('hidden', registering);
+    modePrompt.textContent = registering ? '¿Ya tenés una cuenta?' : '¿No tenés una cuenta?';
+    modeSwitchButton.textContent = registering ? 'Iniciá sesión' : 'Registrate';
+    submitButton.textContent = registering ? 'Crear cuenta' : 'Iniciar sesión';
+    loginError.classList.add('hidden');
+    recoveryMessage.classList.add('hidden');
+  }
 
   function setMenuOpen(open) {
     accountMenu.classList.toggle('hidden', !open);
@@ -63,7 +94,7 @@
 
   function setProfile(user) {
     const profile = {
-      id: user.id,
+      id: typeof user.id === 'number' && Number.isFinite(user.id) ? String(user.id) : user.id,
       username: user.username,
       nombre_mostrar: user.nombre_mostrar,
       subtitulo: typeof user.subtitulo === 'string' ? user.subtitulo : '',
@@ -78,6 +109,7 @@
 
     accountName.textContent = profile.nombre_mostrar;
     accountSubtitle.textContent = profile.subtitulo || `@${profile.username}`;
+    if (accountDisplay) accountDisplay.textContent = profile.nombre_mostrar;
     accountButton.setAttribute('aria-label', `${profile.nombre_mostrar}, cuenta iniciada`);
     loginAction.classList.add('hidden');
     logoutAction.classList.remove('hidden');
@@ -87,12 +119,14 @@
       ? profile.tema_color
       : 'blue';
     window.dispatchEvent(new CustomEvent('aa:account-loaded', { detail: profile }));
+    closeLoginModal(accountButton);
   }
 
   function clearProfile() {
     localStorage.removeItem(ACCOUNT_TOKEN_KEY);
     accountName.textContent = 'AA Sublimaciones';
     accountSubtitle.textContent = 'Sin iniciar sesión';
+    if (accountDisplay) accountDisplay.textContent = 'Usuario Admin';
     accountButton.setAttribute('aria-label', 'AA Sublimaciones, iniciar sesión');
     loginAction.classList.remove('hidden');
     logoutAction.classList.add('hidden');
@@ -100,6 +134,7 @@
     delete document.documentElement.dataset.accountTheme;
     window.AAAccount = null;
     window.dispatchEvent(new CustomEvent('aa:account-logout'));
+    showLoginModal();
   }
 
   function normalizeApiUrl(value) {
@@ -119,6 +154,13 @@
       throw new Error('Ingresá solo la dirección base del servidor, sin credenciales ni parámetros.');
     }
     return `${url.origin}${url.pathname.replace(/\/+$/, '')}`;
+  }
+
+  function getApiUrl() {
+    const savedUrl = localStorage.getItem(CLOUD_API_URL_KEY) ||
+      localStorage.getItem(API_URL_KEY) ||
+      (['http:', 'https:'].includes(window.location.protocol) ? window.location.origin : DEFAULT_API_URL);
+    return normalizeApiUrl(savedUrl);
   }
 
   async function readJsonResponse(response) {
@@ -144,67 +186,100 @@
     return result.user;
   }
 
+  function showLoginModal(message = '') {
+    loginModal.classList.remove('hidden');
+    loginModal.classList.add('flex');
+    loginModal.setAttribute('aria-hidden', 'false');
+    loginError.textContent = message;
+    loginError.classList.toggle('hidden', !message);
+    usernameInput.focus();
+  }
+
   function closeLoginModal(returnFocus = loginAction) {
     loginModal.classList.add('hidden');
     loginModal.classList.remove('flex');
     loginModal.setAttribute('aria-hidden', 'true');
-    returnFocus.focus();
+    returnFocus?.focus();
   }
 
   accountButton.addEventListener('click', () => {
     setMenuOpen(accountMenu.classList.contains('hidden'));
   });
 
+  modeSwitchButton.addEventListener('click', () => {
+    setAuthMode(!isRegistering);
+    (isRegistering ? displayNameInput : usernameInput).focus();
+  });
+
+  forgotPasswordButton.addEventListener('click', () => {
+    recoveryMessage.classList.toggle('hidden');
+  });
+
   loginAction.addEventListener('click', () => {
     setMenuOpen(false);
-    apiUrlInput.value = localStorage.getItem(API_URL_KEY) ||
-      (['http:', 'https:'].includes(window.location.protocol) ? window.location.origin : '');
-    loginError.textContent = '';
-    loginError.classList.add('hidden');
-    loginModal.classList.remove('hidden');
-    loginModal.classList.add('flex');
-    loginModal.setAttribute('aria-hidden', 'false');
-    usernameInput.focus();
+    showLoginModal();
   });
 
   logoutAction.addEventListener('click', () => {
     clearProfile();
     setMenuOpen(false);
-    accountButton.focus();
   });
 
   document.addEventListener('click', event => {
     if (!accountButton.contains(event.target) && !accountMenu.contains(event.target)) setMenuOpen(false);
   });
 
-  loginModal.addEventListener('click', event => {
-    if (event.target === loginModal || event.target.closest('[data-account-close]')) closeLoginModal();
-  });
-
   loginModal.addEventListener('keydown', event => {
-    if (event.key === 'Escape') closeLoginModal();
+    if (event.key === 'Escape') event.preventDefault();
+    if (event.key !== 'Tab') return;
+    const focusable = isRegistering
+      ? [displayNameInput, usernameInput, passwordInput, modeSwitchButton, submitButton]
+      : [usernameInput, passwordInput, forgotPasswordButton, modeSwitchButton, submitButton];
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first.focus();
+    }
   });
 
   loginForm.addEventListener('submit', async event => {
     event.preventDefault();
     submitButton.disabled = true;
-    submitButton.textContent = 'Ingresando…';
+    submitButton.textContent = isRegistering ? 'Creando cuenta…' : 'Ingresando…';
     loginError.textContent = '';
     loginError.classList.add('hidden');
+    recoveryMessage.classList.add('hidden');
     const password = passwordInput.value;
     passwordInput.value = '';
 
     try {
-      const apiUrl = normalizeApiUrl(apiUrlInput.value);
+      const apiUrl = getApiUrl();
       const username = usernameInput.value.trim();
       if (!username || !password) throw new Error('Ingresá tu nombre de usuario y contraseña.');
+      if (isRegistering && password.length < 12) {
+        throw new Error('La contraseña debe tener al menos 12 caracteres.');
+      }
 
-      const response = await fetch(`${apiUrl}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
-      const result = await readJsonResponse(response);
+      const request = isRegistering
+        ? fetch(`${apiUrl}/api/auth/register`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            password,
+            nombre_mostrar: displayNameInput.value.trim()
+          })
+        })
+        : fetch(`${apiUrl}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+      const result = await readJsonResponse(await request);
       if (typeof result.token !== 'string' || !result.token) {
         throw new Error('El servidor no devolvió un token de sesión válido.');
       }
@@ -213,34 +288,34 @@
       localStorage.setItem(API_URL_KEY, apiUrl);
       localStorage.setItem(ACCOUNT_TOKEN_KEY, result.token);
       setProfile(profile);
-      closeLoginModal(accountButton);
     } catch (error) {
       console.error('No se pudo iniciar sesión en AA Sublimaciones:', error);
       loginError.textContent = error.message || 'No se pudo iniciar sesión.';
       loginError.classList.remove('hidden');
     } finally {
       submitButton.disabled = false;
-      submitButton.textContent = 'Iniciar sesión';
+      submitButton.textContent = isRegistering ? 'Crear cuenta' : 'Iniciar sesión';
     }
   });
 
   async function restoreAccountSession() {
     const token = localStorage.getItem(ACCOUNT_TOKEN_KEY);
-    if (!token) return;
-    const apiUrl = localStorage.getItem(API_URL_KEY);
-    if (!apiUrl) {
-      accountSubtitle.textContent = 'Servidor sin configurar';
+    if (!token) {
+      showLoginModal();
       return;
     }
     try {
+      const apiUrl = getApiUrl();
       setProfile(await fetchProfile(apiUrl, token));
     } catch (error) {
       if (error.status === 401 || error.status === 403) {
         clearProfile();
+        showLoginModal('Tu sesión venció. Iniciá sesión nuevamente.');
         return;
       }
       console.error('No se pudo restaurar la sesión de usuario:', error);
       accountSubtitle.textContent = 'Sin conexión al servidor';
+      showLoginModal('No se pudo validar la sesión guardada. Revisá tu conexión o volvé a iniciar sesión.');
     }
   }
 

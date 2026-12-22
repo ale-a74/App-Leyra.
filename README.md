@@ -89,7 +89,9 @@ El endpoint de login limita intentos, el resto de la API y Socket.IO requieren u
 
 ### Cuentas y perfil personalizado
 
-El inicio de sesión individual usa `POST /api/auth/login` con `username` y `password`; `GET /api/auth/me` devuelve el perfil y `layout_config`. El frontend guarda el token de sesión, nunca la contraseña. Los tokens de usuario no tienen acceso a la sincronización compartida ni a su canal de Socket.IO.
+El servidor usa `DATABASE_URL` para conectarse a PostgreSQL y crea al iniciar la tabla `usuarios` si todavía no existe. La tabla conserva el nombre visible, subtítulo, tema y `layout_config` de cada cuenta; el usuario de la base debe poder crear la tabla y los índices. `POST /api/auth/login` valida `username` y `password`; `POST /api/auth/register` permite crear una cuenta con nombre visible, usuario y contraseña de al menos 12 caracteres. Los nombres de usuario tienen índice único y los identificadores se generan automáticamente. `GET /api/auth/me` devuelve el perfil. El frontend guarda el token de sesión, nunca la contraseña. Los tokens de usuario no tienen acceso a la sincronización compartida ni a su canal de Socket.IO.
+
+El enlace «Olvidé mi contraseña» indica que se debe contactar a administración; no existe un restablecimiento automático por correo.
 
 Antes de habilitar el login, ejecutar una vez `npm run migrate:user-passwords` desde un entorno confiable con `DATABASE_URL` apuntando a Supabase. La migración convierte los valores existentes a hashes scrypt, renombra `password` a `password_hash` y elimina la columna con texto plano dentro de una transacción. Hacé una copia de seguridad antes de ejecutarla; el hash no vuelve segura una contraseña débil como la de prueba del SQL.
 

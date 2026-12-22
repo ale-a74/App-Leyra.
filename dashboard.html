@@ -12,18 +12,22 @@
 <body data-page="dashboard" class="h-full font-sans antialiased bg-slate-950 text-slate-100 flex flex-col md:flex-row overflow-hidden">
 
   <div class="md:hidden bg-slate-900 border-b border-slate-800 p-4 flex items-center justify-between no-print">
-    <div class="flex items-center space-x-3"><div class="bg-brand-600 p-2 rounded-lg text-white"><i class="fa-solid fa-shirt text-xl"></i></div><span class="font-bold text-lg text-white tracking-wide">AA Sublimaciones</span></div>
+    <div class="flex items-center space-x-3"><div class="brand-mark"><img src="assets/logo.png" alt="AA Sublimaciones"></div><span class="font-bold text-lg text-white tracking-wide">AA Sublimaciones</span></div>
     <button id="mobile-menu-btn" class="text-slate-400 hover:text-white" aria-label="Abrir men&#250;"><i class="fa-solid fa-bars text-2xl"></i></button>
   </div>
   <aside id="sidebar" class="fixed md:relative inset-y-0 left-0 z-50 w-64 bg-slate-900 border-r border-slate-800 transform -translate-x-full md:translate-x-0 transition-transform duration-200 ease-in-out flex flex-col justify-between no-print">
     <div>
-      <div class="p-5 flex items-center justify-between border-b border-slate-800"><div class="flex items-center space-x-3"><div class="bg-gradient-to-tr from-brand-600 to-accent-500 p-2.5 rounded-xl text-white"><i class="fa-solid fa-shirt text-xl"></i></div><div><h1 class="font-bold text-lg leading-none text-white">AA <span class="text-brand-100">Sublimaciones</span></h1><span class="text-xs text-slate-400">Personalización textil</span></div></div><button id="close-sidebar-btn" class="md:hidden text-slate-400" aria-label="Cerrar men&#250;"><i class="fa-solid fa-xmark text-xl"></i></button></div>
+      <div class="p-5 flex items-center justify-between border-b border-slate-800"><div class="flex items-center space-x-3"><div class="brand-mark"><img src="assets/logo.png" alt="AA Sublimaciones"></div><div><h1 class="font-bold text-lg leading-none text-white">AA <span class="text-brand-100">Sublimaciones</span></h1><span class="text-xs text-slate-400">Personalización textil</span></div></div><button id="close-sidebar-btn" class="md:hidden text-slate-400" aria-label="Cerrar men&#250;"><i class="fa-solid fa-xmark text-xl"></i></button></div>
       <nav class="p-4 space-y-1">
-        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-chart-pie w-5 text-center"></i><span>Inicio / Dashboard</span></button>
+        <button onclick="switchTab('dashboard')" data-nav="dashboard" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-house w-5 text-center"></i><span>Dashboard</span></button>
+        <button onclick="switchTab('inventory')" data-nav="inventory" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-shirt w-5 text-center"></i><span>Productos</span></button>
         <button onclick="switchTab('clients')" data-nav="clients" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-users w-5 text-center"></i><span>Clientes</span></button>
-        <button onclick="switchTab('orders')" data-nav="orders" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-list-check w-5 text-center"></i><span>&#211;rdenes</span></button>
-        <button onclick="switchTab('quotes')" data-nav="quotes" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-calculator w-5 text-center"></i><span>Presupuestos</span></button>
-        <button onclick="switchTab('inventory')" data-nav="inventory" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-boxes-stacked w-5 text-center"></i><span>Inventario</span></button>
+        <button onclick="switchTab('orders')" data-nav="orders" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-cart-shopping w-5 text-center"></i><span>Ventas</span></button>
+        <button onclick="switchTab('inventory')" data-nav="inventory-stock" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-cube w-5 text-center"></i><span>Inventario</span></button>
+        <button onclick="switchTab('quotes')" data-nav="quotes" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-dollar-sign w-5 text-center"></i><span>Presupuestos</span></button>
+        <button onclick="switchTab('orders')" data-nav="orders-work" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-print w-5 text-center"></i><span>Trabajos</span></button>
+        <button type="button" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-chart-column w-5 text-center"></i><span>Reportes</span></button>
+        <button type="button" class="nav-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-slate-400 hover:bg-slate-800/50"><i class="fa-solid fa-gear w-5 text-center"></i><span>Configuración</span></button>
       </nav>
     </div>
     <div class="relative p-4 border-t border-slate-800 bg-slate-900/50">
@@ -46,141 +50,80 @@
   </aside>
   <div id="sidebar-overlay" class="fixed inset-0 bg-black/60 z-40 hidden md:hidden no-print"></div>
 <main class="flex-1 flex flex-col h-full overflow-hidden bg-slate-950">
-  <header class="min-h-16 border-b border-slate-800 bg-slate-900/40 backdrop-blur px-6 py-3 flex items-center justify-between gap-3 no-print">
-    <h2 class="text-xl font-bold text-white tracking-wide">Inicio / Dashboard</h2>
-    
+  <header class="app-topbar min-h-16 border-b border-slate-800 bg-slate-900/40 backdrop-blur px-6 py-3 flex items-center justify-between gap-3 no-print">
+    <div>
+      <h2 class="text-xl font-bold text-white tracking-wide">Bienvenido, <span class="text-brand-400">Usuario</span></h2>
+      <p class="text-xs text-slate-400 mt-1">Gestiona tu negocio de sublimación de forma simple y eficiente.</p>
+    </div>
+    <div class="topbar-actions flex items-center gap-3">
+      <button type="button" class="topbar-icon theme-sun" aria-label="Tema claro"><i class="fa-solid fa-sun"></i></button>
+      <button type="button" class="topbar-icon theme-orange" aria-label="Tema naranja"><i class="fa-solid fa-circle"></i></button>
+      <button type="button" class="topbar-icon theme-moon" aria-label="Tema nocturno"><i class="fa-solid fa-moon"></i></button>
+      <div class="topbar-user"><span class="topbar-avatar"><i class="fa-solid fa-user"></i></span><span data-account-display>Usuario Admin</span></div>
+      <button type="button" class="topbar-icon topbar-window" aria-label="Opciones de ventana"><i class="fa-solid fa-window-maximize"></i></button>
+    </div>
   </header>
   <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-6"><section id="tab-dashboard" class="tab-content space-y-6">
-        <!-- Metrics Row -->
+        <!-- KPIs -->
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          <!-- Active Jobs Card -->
-          <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden group">
-            <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Órdenes Activas</p>
-              <h3 id="metric-active-jobs" class="text-3xl font-bold text-white">0</h3>
-              <p class="text-xs text-amber-400 font-medium flex items-center space-x-1">
-                <i class="fa-solid fa-clock"></i> <span>En proceso o pendientes</span>
-              </p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-amber-500/10 text-amber-500 flex items-center justify-center text-xl border border-amber-500/20">
-              <i class="fa-solid fa-wrench"></i>
-            </div>
+          <div class="reference-kpi">
+            <i class="fa-solid fa-cart-shopping reference-kpi-icon"></i>
+            <div><p>Ventas del Mes</p><h3 id="metric-sales-month">$ 0</h3><span class="reference-up"><i class="fa-solid fa-arrow-up"></i> Mes actual</span></div>
           </div>
-
-          <!-- Total Clients Card -->
-          <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden group">
-            <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Clientes Registrados</p>
-              <h3 id="metric-total-clients" class="text-3xl font-bold text-white">0</h3>
-              <p class="text-xs text-brand-400 font-medium flex items-center space-x-1">
-                <i class="fa-solid fa-building"></i> <span>Clientes de productos personalizados</span>
-              </p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-brand-500/10 text-brand-500 flex items-center justify-center text-xl border border-brand-500/20">
-              <i class="fa-solid fa-users"></i>
-            </div>
+          <div class="reference-kpi">
+            <i class="fa-solid fa-users reference-kpi-icon"></i>
+            <div><p>Clientes Activos</p><h3 id="metric-total-clients">0</h3><span class="reference-up"><i class="fa-solid fa-arrow-up"></i> Registrados</span></div>
           </div>
-
-          <!-- Pending Quotes Card -->
-          <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden group">
-            <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Presupuestos Mes</p>
-              <h3 id="metric-pending-quotes" class="text-3xl font-bold text-white">0</h3>
-              <p class="text-xs text-emerald-400 font-medium flex items-center space-x-1">
-                <i class="fa-solid fa-file-invoice-dollar"></i> <span>Guardados</span>
-              </p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-500 flex items-center justify-center text-xl border border-emerald-500/20">
-              <i class="fa-solid fa-calculator"></i>
-            </div>
+          <div class="reference-kpi">
+            <i class="fa-solid fa-cube reference-kpi-icon"></i>
+            <div><p>Productos en Stock</p><h3 id="metric-stock-total">0</h3><span class="reference-up"><i class="fa-solid fa-arrow-up"></i> Unidades</span></div>
           </div>
-
-          <!-- Completed Month -->
-          <div class="bg-slate-900 border border-slate-800 p-5 rounded-2xl flex items-center justify-between relative overflow-hidden group">
-            <div class="space-y-1">
-              <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Trabajos Completados</p>
-              <h3 id="metric-completed-jobs" class="text-3xl font-bold text-white">0</h3>
-              <p class="text-xs text-blue-400 font-medium flex items-center space-x-1">
-                <i class="fa-solid fa-circle-check"></i> <span>Este mes</span>
-              </p>
-            </div>
-            <div class="w-12 h-12 rounded-xl bg-blue-500/10 text-blue-500 flex items-center justify-center text-xl border border-blue-500/20">
-              <i class="fa-solid fa-shirt"></i>
-            </div>
+          <div class="reference-kpi">
+            <i class="fa-solid fa-clipboard-list reference-kpi-icon"></i>
+            <div><p>Trabajos en Proceso</p><h3 id="metric-active-jobs">0</h3><span class="reference-up"><i class="fa-solid fa-arrow-right"></i> Ver trabajos</span></div>
           </div>
         </div>
 
-        <!-- Quick Access & Recent Orders Section -->
+        <!-- Sales chart and top products -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          
-          <!-- Recent Orders List (2 Columns) -->
-          <div class="lg:col-span-2 bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="lg:col-span-2 reference-panel reference-sales-panel">
             <div class="flex items-center justify-between">
-              <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-                <i class="fa-solid fa-calendar-day text-brand-500"></i>
-                <span>Trabajos Programados / Recientes</span>
-              </h3>
-              <button onclick="switchTab('orders')" class="text-xs text-brand-700 hover:text-brand-800 font-semibold">Ver todos los trabajos &rarr;</button>
+              <h3><i class="fa-solid fa-chart-column text-brand-500"></i><span>Resumen de Ventas</span></h3>
+              <button type="button" class="reference-period"><i class="fa-solid fa-calendar"></i> Últimos 30 días <i class="fa-solid fa-chevron-down"></i></button>
             </div>
-            
-            <div id="dashboard-orders-list" class="space-y-3">
-              <!-- Rendered dynamically -->
-            </div>
-          </div>
-
-          <!-- Category Quick Stats & Fast Tools -->
-          <div class="space-y-6">
-            <!-- Systems breakdown -->
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
-              <h3 class="text-lg font-bold text-white flex items-center space-x-2">
-                <i class="fa-solid fa-chart-bar text-accent-500"></i>
-                <span>Tipos de trabajo</span>
-              </h3>
-              <div class="space-y-3 text-sm">
-                <div>
-                  <div class="flex justify-between text-xs text-slate-300 mb-1">
-                    <span>Impresión</span>
-                    <span class="font-bold text-brand-400" id="stat-printing-percent">0%</span>
-                  </div>
-                  <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="stat-printing-bar" class="bg-brand-500 h-full w-0 transition-all duration-500"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs text-slate-300 mb-1">
-                    <span>Sublimación</span>
-                    <span class="font-bold text-amber-400" id="stat-sublimation-percent">0%</span>
-                  </div>
-                  <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="stat-sublimation-bar" class="bg-amber-500 h-full w-0 transition-all duration-500"></div>
-                  </div>
-                </div>
-                <div>
-                  <div class="flex justify-between text-xs text-slate-300 mb-1">
-                    <span>Diseño personalizado</span>
-                    <span class="font-bold text-emerald-400" id="stat-design-percent">0%</span>
-                  </div>
-                  <div class="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
-                    <div id="stat-design-bar" class="bg-emerald-500 h-full w-0 transition-all duration-500"></div>
-                  </div>
-                </div>
+            <div class="reference-chart">
+              <div class="reference-chart-y">
+                <span>500k</span><span>400k</span><span>300k</span><span>200k</span><span>100k</span><span>0</span>
+              </div>
+              <div class="reference-chart-canvas">
+                <div class="reference-grid"></div>
+                <svg viewBox="0 0 700 230" preserveAspectRatio="none" aria-label="Resumen de ventas">
+                  <defs><linearGradient id="salesArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ff7a18" stop-opacity=".48"/><stop offset="100%" stop-color="#ff7a18" stop-opacity=".02"/></linearGradient></defs>
+                  <polygon id="dashboard-sales-area" points="0,220 700,220 700,220 0,220" fill="url(#salesArea)"/>
+                  <polyline id="dashboard-sales-line" points="0,220 700,220" fill="none" stroke="#ff7a18" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+                </svg>
+                <div class="reference-chart-x"><span>1/12</span><span>7/12</span><span>14/12</span><span>21/12</span><span>31/12</span></div>
               </div>
             </div>
+          </div>
+          <div class="reference-panel reference-top-products">
+            <div class="flex items-center justify-between"><h3><i class="fa-solid fa-tag text-brand-500"></i><span>Productos Más Vendidos</span></h3><button onclick="switchTab('inventory')" class="reference-link">Ver todos <i class="fa-solid fa-arrow-right"></i></button></div>
+            <div id="dashboard-top-products" class="reference-rank-list"></div>
+          </div>
+        </div>
 
-            <!-- Quick Action Box -->
-            <div class="bg-gradient-to-br from-slate-900 to-slate-800 border border-slate-700/60 rounded-2xl p-5 space-y-3">
-              <h4 class="font-semibold text-white flex items-center space-x-2">
-                <i class="fa-solid fa-bolt text-accent-500"></i>
-                <span>Acceso Rápido</span>
-              </h4>
-              <p class="text-xs text-slate-400">Prepará presupuestos rápidos para stickers, prendas y otros productos personalizados.</p>
-              <button onclick="switchTab('quotes')" class="w-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 py-2.5 rounded-xl text-sm font-medium transition flex items-center justify-center space-x-2">
-                <i class="fa-solid fa-calculator text-amber-400"></i>
-                <span>Crear presupuesto</span>
-              </button>
+        <!-- Latest sales and low stock -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 reference-panel reference-latest-sales">
+            <div class="flex items-center justify-between"><h3><i class="fa-solid fa-cart-shopping text-brand-500"></i><span>Últimas Ventas</span></h3><button onclick="switchTab('orders')" class="reference-link">Ver todas <i class="fa-solid fa-arrow-right"></i></button></div>
+            <div class="reference-table-wrap">
+              <table><thead><tr><th>Fecha</th><th>Cliente</th><th>Producto</th><th>Monto</th><th>Estado</th></tr></thead><tbody id="dashboard-orders-list"></tbody></table>
             </div>
           </div>
-
+          <div class="reference-panel reference-low-stock">
+            <div class="flex items-center justify-between"><h3><i class="fa-solid fa-triangle-exclamation text-brand-500"></i><span>Stock Bajo</span></h3><button onclick="switchTab('inventory')" class="reference-link">Ver todos <i class="fa-solid fa-arrow-right"></i></button></div>
+            <div id="dashboard-low-stock" class="reference-stock-list"></div>
+          </div>
         </div>
       </section></div>
 </main>

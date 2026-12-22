@@ -43,6 +43,28 @@ function validateConfig(config) {
   }
 }
 
+async function ensureAccountSchema(db) {
+  await db.query(
+    'CREATE TABLE IF NOT EXISTS public.usuarios (' +
+    'id UUID PRIMARY KEY DEFAULT gen_random_uuid(), ' +
+    'username TEXT NOT NULL, ' +
+    'password_hash TEXT NOT NULL, ' +
+    "nombre_mostrar TEXT NOT NULL DEFAULT '', " +
+    "subtitulo TEXT NOT NULL DEFAULT '', " +
+    "tema_color TEXT NOT NULL DEFAULT 'blue', " +
+    "layout_config JSONB NOT NULL DEFAULT '{}'::jsonb, " +
+    'created_at TIMESTAMPTZ NOT NULL DEFAULT NOW())'
+  );
+  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS password_hash TEXT");
+  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS nombre_mostrar TEXT NOT NULL DEFAULT ''");
+  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS subtitulo TEXT NOT NULL DEFAULT ''");
+  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS tema_color TEXT NOT NULL DEFAULT 'blue'");
+  await db.query("ALTER TABLE public.usuarios ADD COLUMN IF NOT EXISTS layout_config JSONB NOT NULL DEFAULT '{}'::jsonb");
+  await db.query(
+    'CREATE UNIQUE INDEX IF NOT EXISTS usuarios_username_unique_idx ON public.usuarios (username)'
+  );
+}
+
 function signInToken(password, appPassword, jwtSecret) {
   const supplied = crypto.createHmac('sha256', jwtSecret).update(password).digest();
   const expected = crypto.createHmac('sha256', jwtSecret).update(appPassword).digest();
@@ -311,7 +333,7 @@ function createApp({
           tema_color: user.tema_color,
           layout_config: user.layout_config || {}
         };
-        res.json({ token: signAccountToken(user.id, jwtSecret), user: profile });
+        res.json({ token: signAccountToken(String(user.id), jwtSecret), user: profile });
       } catch (error) {
         if (error.code === '42P01' || error.code === '42703') {
           res.status(503).json({ error: 'La tabla de usuarios necesita la migración segura antes de iniciar sesión.' });
@@ -329,6 +351,61 @@ function createApp({
       return;
     }
     res.json({ token });
+  });
+
+  app.post('/api/auth/register', rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 5,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { error: 'Demasiados intentos de registro. Esperá unos minutos e intentá nuevamente.' }
+  }), async (req, res, next) => {
+    const username = typeof req.body?.username === 'string' ? req.body.username.trim().toLowerCase() : '';
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const displayName = typeof req.body?.nombre_mostrar === 'string' ? req.body.nombre_mostrar.trim() : '';
+    if (!/^[a-z0-9._-]{3,64}$/.test(username)) {
+      res.status(400).json({ error: 'El usuario debe tener entre 3 y 64 caracteres: letras, números, punto, guion o guion bajo.' });
+      return;
+    }
+    if (password.length < 12 || password.length > 1024) {
+      res.status(400).json({ error: 'La contraseña debe tener entre 12 y 1024 caracteres.' });
+      return;
+    }
+    if (!displayName || displayName.length > 80) {
+      res.status(400).json({ error: 'Ingresá un nombre para mostrar de hasta 80 caracteres.' });
+      return;
+    }
+
+    try {
+      const passwordHash = await hashPassword(password);
+      const { rows } = await db.query(
+        'INSERT INTO usuarios (username, password_hash, nombre_mostrar, subtitulo, tema_color, layout_config) ' +
+        "VALUES ($1, $2, $3, '', 'blue', '{}'::jsonb) " +
+        'RETURNING id, username, nombre_mostrar, subtitulo, tema_color, layout_config',
+        [username, passwordHash, displayName]
+      );
+      const user = rows[0];
+      if (!user) throw new Error('No se pudo crear la cuenta.');
+      const profile = {
+        id: user.id,
+        username: user.username,
+        nombre_mostrar: user.nombre_mostrar,
+        subtitulo: user.subtitulo,
+        tema_color: user.tema_color,
+        layout_config: user.layout_config || {}
+      };
+      res.status(201).json({ token: signAccountToken(String(user.id), jwtSecret), user: profile });
+    } catch (error) {
+      if (error.code === '23505') {
+        res.status(409).json({ error: 'Ese nombre de usuario ya está registrado.' });
+        return;
+      }
+      if (error.code === '42P01' || error.code === '42703' || error.code === '42P10') {
+        res.status(503).json({ error: 'El registro no está disponible porque la tabla de usuarios requiere configuración.' });
+        return;
+      }
+      next(error);
+    }
   });
 
   const authenticate = requireAuthentication(jwtSecret);
@@ -475,6 +552,7 @@ async function startServer() {
     'CREATE TABLE IF NOT EXISTS app_state (' +
     'key TEXT PRIMARY KEY, value JSONB NOT NULL, updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW())'
   );
+  await ensureAccountSchema(db);
 
   const allowedOrigins = (process.env.CORS_ORIGIN || '')
     .split(',')
@@ -513,6 +591,7 @@ if (require.main === module) {
 module.exports = {
   attachRealtime,
   createApp,
+  ensureAccountSchema,
   hashPassword,
   isPasswordHash,
   signInToken,
